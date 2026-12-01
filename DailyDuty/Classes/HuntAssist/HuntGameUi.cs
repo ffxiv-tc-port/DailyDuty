@@ -205,12 +205,23 @@ internal static unsafe class HuntGameUi {
 		return null;
 	}
 
-	/// <returns>遊戲對自動攻擊（技能 7）的射程與視線判定；null＝問不到。</returns>
-	public static bool? InAutoAttackRange(IGameObject player, IGameObject target) {
+	/// <returns>
+	/// 遊戲對自動攻擊（技能 7）的射程與視線判定：0＝可以，其餘是 LogMessage 列號（566 射程外、562 看不到目標）；null＝問不到。
+	/// 射程與碰撞半徑都由遊戲依職業與目標算，這裡不寫死。
+	/// </returns>
+	public static uint? AutoAttackRangeCode(IGameObject player, IGameObject target) {
 		if (ActionManager.MemberFunctionPointers.GetActionInRangeOrLoS is null) return null;
 
-		return ActionManager.GetActionInRangeOrLoS(7, (GameObjectStruct*) player.Address, (GameObjectStruct*) target.Address) is 0;
+		return ActionManager.GetActionInRangeOrLoS(7, (GameObjectStruct*) player.Address, (GameObjectStruct*) target.Address);
 	}
+
+	public static string DescribeRangeCode(uint? code) => code switch {
+		null => "問不到",
+		0 => "在射程內",
+		566 => "射程外",
+		562 => "看不到目標（視線被擋）",
+		_ => $"不可（遊戲訊息 {code}）",
+	};
 
 	/// <returns>null＝讀不到。</returns>
 	public static bool? IsAutoAttacking() {

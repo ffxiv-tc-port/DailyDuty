@@ -29,6 +29,9 @@ public class HuntAssistConfig {
 	/// <summary>與目標中心的直線距離（含高度）；超出上下限時以上下限為準。</summary>
 	public float ApproachDistance = 20.0f;
 
+	/// <summary>巡完一輪沒發現目標時，從目前位置再巡幾輪；0＝巡完一輪就停（舊行為）。缺鍵時同上沿用欄位初始值。</summary>
+	public int PatrolRepeatRounds = 3;
+
 	/// <summary>
 	/// 使用者在每週討伐頁按過出發後，每打完一張通緝目標就自動前往下一張。缺鍵時同上沿用欄位初始值（開）；
 	/// 只在本次登入、使用者自己起頭的接續裡有效，不存任何「接續中」狀態。
@@ -48,6 +51,7 @@ public class HuntAssistConfig {
 	public const float MaximumDetectionRadius = 300.0f;
 	public const float MinimumApproachDistance = 5.0f;
 	public const float MaximumApproachDistance = 50.0f;
+	public const int MaximumPatrolRepeatRounds = 10;
 
 	public static HuntAssistConfig Load()
 		=> Service.PluginInterface.LoadCharacterFile(Service.PlayerState.ContentId, "HuntAssist.config.json", () => new HuntAssistConfig());

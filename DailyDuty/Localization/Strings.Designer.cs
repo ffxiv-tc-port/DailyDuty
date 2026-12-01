@@ -4092,5 +4092,41 @@ namespace DailyDuty.Localization {
                 return ResourceManager.GetString("HuntEngageReasonStillMounted", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to still out of auto-attack range after walking closer ({0} legs, {1:F0} seconds) - the terrain may be in the way.
+        /// </summary>
+        internal static string HuntEngageReasonCloseInFailed {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonCloseInFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Patrol finished - the mark was not found in {0} rounds..
+        /// </summary>
+        internal static string HuntAssistPatrolCompleteRounds {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolCompleteRounds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Extra patrol rounds when the mark is not found.
+        /// </summary>
+        internal static string HuntAssistPatrolRepeat {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolRepeat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a full sweep finds nothing (for example the mark was just defeated by someone else and has not reappeared yet), sweep all spawn points again from where you are, up to this many more times. 0 = stop after one sweep..
+        /// </summary>
+        internal static string HuntAssistPatrolRepeatHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolRepeatHelp", resourceCulture);
+            }
+        }
     }
 }

@@ -128,6 +128,13 @@ public sealed class HuntAssistController {
 	private const float ApproachLegEndRadius = 5.0f;
 
 	/// <summary>
+	/// 開打前走近：第一段停在目標碰撞圈外這麼遠（各職業的自動攻擊至少有近身射程），之後各段直接朝目標中心；
+	/// 目標從規劃時水平移動超過這個距離就重新規劃。是否已進射程一律問遊戲。
+	/// </summary>
+	private const float CloseInReach = 1.5f;
+	private const float CloseInRepathMove = 3.0f;
+
+	/// <summary>
 	/// 遠處的怪遊戲標成不可選取，不能當成消失。只有離目標「接近距離＋這個餘量」內仍連續不可選取超過寬限才算消失；
 	/// 預設接近距離時這圈是 30 米＝遠程技能射程，遊戲在這距離內一定讓人選得到怪；接近距離上限 50 時這圈 60 米是未實測的推估。
 	/// </summary>
@@ -183,6 +190,12 @@ public sealed class HuntAssistController {
 	private HuntTargetInfo? patrolTarget;
 	private readonly List<Vector3> patrolRemaining = [];
 	private int patrolTotal;
+
+	/// <summary>這次巡邏是第幾輪（1 起算）；巡完沒發現時照設定再巡。每輪至少 <see cref="PatrolMinimumRoundMilliseconds"/>，巡得比這快就原地等。</summary>
+	private int patrolRound;
+	private long patrolRoundStartedAt;
+	private bool patrolRoundWaitLogged;
+	private const long PatrolMinimumRoundMilliseconds = 30_000;
 	private Vector3? patrolWaypoint;
 	private bool patrolFlying;
 	private PatrolPointMemory.Key patrolKey;
@@ -240,6 +253,16 @@ public sealed class HuntAssistController {
 	/// <summary>找告示板物件的半徑：抵達判定是 6 米，互動距離由遊戲判。</summary>
 	private const float BoardSearchRadius = 12.0f;
 
+	/// <summary>
+	/// 路徑走完仍不在告示板的互動距離內：朝告示板物件本身（不是記錄的位置）再走，停在離它這麼遠處；最多這麼多次。
+	/// 送出後這段時間內尋路還沒開始也不算走完。
+	/// </summary>
+	private const float BoardNudgeStandOff = 2.0f;
+	private const int MaxBoardNudges = 2;
+	private const long BoardNudgeGraceMilliseconds = 1_000;
+	private int boardNudges;
+	private long boardNudgeAt;
+
 	// 自動接取：出發當下決定要不要接、接哪一張（0＝不接）；告示板物件與視窗每幀照編號／名字重找。
 	private uint acceptBillRowId;
 	private IReadOnlyList<uint> acceptBoardIds = [];
@@ -251,6 +274,11 @@ public sealed class HuntAssistController {
 
 	private readonly EngageMachine engageMachine = new();
 	private uint engageTerritory;
+
+	// 開打前走近：只記送出路徑時目標的座標（值）；目標每幀照 id 重查。
+	private bool engageMoveIssued;
+	private Vector3 engageMovePlannedFor;
+	private int engageLegLogged;
 
 	/// <summary>開始開打時 WrathCombo 的狀態（log 與交還說明用）；null＝可接手，會先請它開打。</summary>
 	private string? engageNoWrathReason;
@@ -297,6 +325,7 @@ public sealed class HuntAssistController {
 		teleportIssued = false;
 		moveIssued = false;
 		aetheryteApproaches = 0;
+		boardNudges = 0;
 		acceptBillRowId = billRowId is not 0 && System.HuntAssistConfig.AutoAcceptBill ? billRowId : 0;
 		acceptBoardIds = acceptBillRowId is 0 ? [] : HuntBoards.GetBoardObjectIds(acceptBillRowId);
 		Step = HuntAssistStep.Teleporting;
@@ -369,6 +398,7 @@ public sealed class HuntAssistController {
 			: TeleportWithGameFunction(targetInfo.AetheryteId);
 
 		if (!started) {
+			LogTeleportNotStarted(viaLifestream, targetInfo.AetheryteId);
 			Fail(Strings.HuntAssistTeleportFailed);
 			return false;
 		}
@@ -432,6 +462,9 @@ public sealed class HuntAssistController {
 		// ready yet" should look like "there is nothing to patrol". Prepare, with a timeout.
 		patrolRemaining.Clear();
 		patrolTotal = 0;
+		patrolRound = 1;
+		patrolRoundStartedAt = Environment.TickCount64;
+		patrolRoundWaitLogged = false;
 		patrolWaypoint = null;
 		patrolTarget = targetInfo;
 		target = null;
@@ -741,6 +774,7 @@ public sealed class HuntAssistController {
 				: TeleportWithGameFunction(board.PrimaryAetheryteId);
 
 			if (!started) {
+				LogTeleportNotStarted(viaLifestream, board.PrimaryAetheryteId);
 				Fail(Strings.HuntAssistTeleportFailed);
 				return;
 			}
@@ -966,9 +1000,13 @@ public sealed class HuntAssistController {
 
 		var distance = Vector3.Distance(playerPosition, board.Position);
 
-		if (distance <= ArrivalRadius) {
-			// 要自動接取時站進遊戲的互動距離才停；路徑走完了還不夠近，交給接取那一步判斷。
-			if (acceptBillRowId is not 0 && moveIssued && (Navmesh.PathfindInProgress || Navmesh.IsPathRunning) && !BoardInteractable(playerPosition)) return;
+		if (distance <= ArrivalRadius || boardNudges > 0) {
+			// 要自動接取時站進遊戲的互動距離才停；路徑走完了還不夠近就朝告示板物件再走，次數用完才交給接取那一步判斷。
+			if (acceptBillRowId is not 0 && !BoardInteractable(playerPosition, out var boardPosition, out var boardId)) {
+				var now = Environment.TickCount64;
+				if (moveIssued && (Navmesh.PathfindInProgress || Navmesh.IsPathRunning || boardNudges > 0 && now - boardNudgeAt < BoardNudgeGraceMilliseconds)) return;
+				if (boardPosition is { } boardAt && boardNudges < MaxBoardNudges && TryNudgeTowardBoard(boardAt, boardId, playerPosition, now)) return;
+			}
 
 			StopMovement();
 			if (acceptBillRowId is not 0) {
@@ -1189,11 +1227,7 @@ public sealed class HuntAssistController {
 		if (patrolRemaining.Count != remainingBefore) StatusText = PatrolStatusText;
 
 		if (patrolRemaining.Count is 0) {
-			StopMovement();
-
-			// Guard the distinction one last time: we only "finished" if there was something
-			// to finish. Zero out of zero is a data problem, not a completed patrol.
-			Finish(patrolTotal > 0 ? Strings.HuntAssistPatrolComplete : Strings.HuntAssistSpawnDataNotReady);
+			EndPatrolRound(targetInfo, playerPosition);
 			return;
 		}
 
@@ -1220,8 +1254,7 @@ public sealed class HuntAssistController {
 			}
 
 			if (NextWaypoint(playerPosition) is not { } waypoint) {
-				StopMovement();
-				Finish(patrolTotal > 0 ? Strings.HuntAssistPatrolComplete : Strings.HuntAssistSpawnDataNotReady);
+				EndPatrolRound(targetInfo, playerPosition);
 				return;
 			}
 
@@ -1309,6 +1342,56 @@ public sealed class HuntAssistController {
 		}
 
 		Finish(Strings.HuntAssistStatusStopped, HuntTripEnd.UserTookOver);
+	}
+
+	/// <summary>
+	/// 一輪巡完沒發現目標：照設定從目前位置再巡一輪（出現點全部重來，眼前偵測半徑內的下一幀就算巡過），輪數用完才結束。
+	/// 0 個點是資料問題、不是巡完，照舊直接結束。路徑不先停：下一段送出的路徑會直接取代它。
+	/// </summary>
+	private void EndPatrolRound(HuntTargetInfo targetInfo, Vector3 playerPosition) {
+		var maxRounds = 1 + Math.Clamp(System.HuntAssistConfig.PatrolRepeatRounds, 0, HuntAssistConfig.MaximumPatrolRepeatRounds);
+		if (patrolTotal > 0 && patrolRound < maxRounds
+		    && HuntSpawnPoints.TryGetSpawnPoints(targetInfo.TerritoryId, targetInfo.Rank, out var spawnPoints) && spawnPoints.Count > 0) {
+			// 偵測半徑蓋住整張圖時一輪瞬間就巡完；再巡是為了等目標出現，所以每輪至少要過這段時間。
+			var now = Environment.TickCount64;
+			if (now - patrolRoundStartedAt < PatrolMinimumRoundMilliseconds) {
+				if (!patrolRoundWaitLogged) {
+					patrolRoundWaitLogged = true;
+					StopMovement();
+					LogLeg("這輪巡得很快，原地等一下再巡", $"第 {patrolRound} 輪只花 {(now - patrolRoundStartedAt) / 1000.0:F1} 秒，等滿 {PatrolMinimumRoundMilliseconds / 1000} 秒再開始下一輪；期間照常偵測目標", playerPosition);
+				}
+
+				return;
+			}
+
+			patrolRound++;
+			patrolRoundStartedAt = now;
+			patrolRoundWaitLogged = false;
+			patrolMemory.Forget(patrolKey);
+			patrolRemaining.Clear();
+			patrolRemaining.AddRange(spawnPoints);
+			patrolTotal = patrolRemaining.Count;
+			patrolWaypoint = null;
+			moveIssued = false;
+			patrolStall.Reset();
+			stepClock.Restart();
+			StatusText = PatrolStatusText;
+			LogLeg("巡完一輪沒發現目標，再巡一輪", $"第 {patrolRound}/{maxRounds} 輪，目標 {targetInfo.Name}（{targetInfo.BNpcBaseId}），出現點 {patrolTotal} 個全部重來，" +
+			                             $"從目前位置最近的點起，{(patrolFlying && HuntFlight.IsFlying ? "飛行" : "步行")}，偵測半徑 {DetectionRadius:F0} 米", playerPosition);
+			return;
+		}
+
+		StopMovement();
+
+		// Guard the distinction one last time: we only "finished" if there was something
+		// to finish. Zero out of zero is a data problem, not a completed patrol.
+		if (patrolTotal is 0) {
+			Finish(Strings.HuntAssistSpawnDataNotReady);
+			return;
+		}
+
+		LogLeg("巡邏結束沒發現目標", $"共巡 {patrolRound} 輪（設定再巡 {maxRounds - 1} 輪），目標 {targetInfo.Name}（{targetInfo.BNpcBaseId}）", playerPosition);
+		Finish(patrolRound > 1 ? string.Format(Strings.HuntAssistPatrolCompleteRounds, patrolRound) : Strings.HuntAssistPatrolComplete);
 	}
 
 	/// <summary>
@@ -1537,12 +1620,36 @@ public sealed class HuntAssistController {
 		return ApproachTargetState.Missing;
 	}
 
-	/// <summary>抵達判定用：告示板物件在不在遊戲的互動距離內。框架執行緒限定，物件只在這一幀用。</summary>
-	private bool BoardInteractable(Vector3 playerPosition) {
+	/// <summary>
+	/// 抵達判定用：告示板物件在不在遊戲的互動距離內。框架執行緒限定，物件只在這一幀用；
+	/// <paramref name="boardPosition"/>／<paramref name="boardId"/> 是找到的那塊告示板的座標與編號（值），找不到是 null／0。
+	/// </summary>
+	private bool BoardInteractable(Vector3 playerPosition, out Vector3? boardPosition, out uint boardId) {
+		boardPosition = null;
+		boardId = 0;
 		if (Service.ObjectTable.LocalPlayer is not { } player) return false;
 
 		var board = HuntGameUi.FindBoard(acceptBoardIds, playerPosition, BoardSearchRadius);
-		return board is not null && HuntGameUi.InInteractRange(player, board) is true;
+		if (board is null) return false;
+
+		boardPosition = board.Position;
+		boardId = board.BaseId;
+		return HuntGameUi.InInteractRange(player, board) is true;
+	}
+
+	private bool TryNudgeTowardBoard(Vector3 boardPosition, uint boardId, Vector3 playerPosition, long now) {
+		var stand = HuntAssistGeometry.StandPointNear(boardPosition, playerPosition, BoardNudgeStandOff);
+		var destination = Navmesh.PointOnFloor(stand + new Vector3(0.0f, FloorProbeLift, 0.0f))
+		                  ?? Navmesh.NearestPoint(stand, 3.0f, 3.0f)
+		                  ?? stand;
+		if (!MoveWithYield(destination)) return false;
+
+		boardNudges++;
+		boardNudgeAt = now;
+		moveIssued = true;
+		LogLeg("走近告示板", $"路徑走完仍不在互動距離：告示板物件 {boardId} 在 {FormatPosition(boardPosition)}，離 {Vector3.Distance(playerPosition, boardPosition):F1} 米；" +
+		                    $"第 {boardNudges}/{MaxBoardNudges} 次，尋路終點 {FormatPosition(destination)}（告示板前 {BoardNudgeStandOff:F0} 米）", playerPosition);
+		return true;
 	}
 
 	private void BeginAcceptingBill(Vector3 playerPosition) {
@@ -1715,6 +1822,7 @@ public sealed class HuntAssistController {
 		}
 		catch (Exception ex) {
 			Service.Log.Warning(ex, $"[HuntAssist] {what}擲例外，停下交還使用者。");
+			if (engageMoveIssued) StopMovement();
 			if (IsRunning) Finish(Step is HuntAssistStep.AcceptingBill ? string.Format(Strings.HuntAcceptHandBack, reason) : string.Format(Strings.HuntEngageHandBack, patrolTarget?.Name ?? string.Empty, reason));
 		}
 	}
@@ -1765,6 +1873,7 @@ public sealed class HuntAssistController {
 	private void EndAutomation() {
 		ResetAccept();
 		engageMachine.Reset();
+		engageMoveIssued = false;
 		EngageRequest.Clear();
 	}
 
@@ -1775,10 +1884,12 @@ public sealed class HuntAssistController {
 			null => "WrathCombo 沒載入或問不到",
 		};
 		engageTerritory = Service.ClientState.TerritoryType;
+		engageMoveIssued = false;
+		engageLegLogged = 0;
 		engageMachine.Begin(Environment.TickCount64, engageNoWrathReason is null);
 		var plan = engageNoWrathReason is null
-			? $"選取它並請 WrathCombo 開打，{EngageMachine.CombatPluginHandoffMilliseconds / 1000} 秒內沒進戰鬥才改開自動攻擊"
-			: $"{engageNoWrathReason}，選取它並開自動攻擊";
+			? $"先下坐騎、不在射程內先走近，再選取它並請 WrathCombo 開打，{EngageMachine.CombatPluginHandoffMilliseconds / 1000} 秒內沒進戰鬥才改開自動攻擊"
+			: $"{engageNoWrathReason}，先下坐騎、不在射程內先走近，再選取它並開自動攻擊";
 		LogLeg("自動開打", $"{targetInfo.Name}（物件 {approachObjectId:X}）離 {distance:F1} 米；{plan}，進入戰鬥後交給戰鬥插件", playerPosition);
 		EnterStep(HuntAssistStep.EngagingTarget, string.Format(Strings.HuntEngageStatus, targetInfo.Name));
 	}
@@ -1801,24 +1912,65 @@ public sealed class HuntAssistController {
 		var targetable = mark?.IsTargetable ?? false;
 		var current = Service.TargetManager.Target;
 		var otherTarget = current is not null && current.GameObjectId != approachObjectId;
-		bool? inRange = null;
-		if (!engageMachine.Acted && state is EngageTargetState.Present && targetable) inRange = HuntGameUi.InAutoAttackRange(player, mark!);
+		uint? rangeCode = null;
+		if (!engageMachine.Acted && state is EngageTargetState.Present && targetable) rangeCode = HuntGameUi.AutoAttackRangeCode(player, mark!);
+		bool? inRange = rangeCode is null ? null : rangeCode is 0;
 
 		var mounted = HuntFlight.IsMounted;
+		var moveIdle = !engageMoveIssued || !(Navmesh.PathfindInProgress || Navmesh.IsPathRunning);
+		var drifted = engageMoveIssued && mark is not null && HuntAssistGeometry.HorizontalDistance(engageMovePlannedFor, mark.Position) > CloseInRepathMove;
 		var frame = new EngageFrame(now, state, targetable, Service.Condition[ConditionFlag.InCombat], otherTarget, inRange, HuntGameUi.IsAutoAttacking() is true,
-			player.IsCasting, mounted, mounted && HuntGameUi.CanDismount());
+			player.IsCasting, mounted, mounted && HuntGameUi.CanDismount(), moveIdle, drifted, inputYield.IsYielding);
 		var distance = mark is null ? 0.0f : Vector3.Distance(player.Position, mark.Position);
+		var hitbox = mark?.HitboxRadius ?? 0.0f;
 
 		var action = engageMachine.Observe(frame, out var stop);
+		if (engageMoveIssued && !engageMachine.ClosingIn) {
+			StopMovement();
+			engageMoveIssued = false;
+		}
+
 		if (engageMachine.JustDismounted) {
-			LogLeg("已下坐騎", $"送了 {engageMachine.DismountPresses} 次「跳下」，等了 {engageMachine.DismountElapsedMilliseconds / 1000.0:F1} 秒；離目標 {distance:F1} 米，接著重新判射程再開打", player.Position);
+			LogLeg("已下坐騎", $"送了 {engageMachine.DismountPresses} 次「跳下」，等了 {engageMachine.DismountElapsedMilliseconds / 1000.0:F1} 秒；離目標 {distance:F1} 米，" +
+			                $"自動攻擊{HuntGameUi.DescribeRangeCode(rangeCode)}，接著{(inRange is false ? "走近" : "開打")}", player.Position);
+		}
+
+		if (engageMachine.JustClosedIn) {
+			LogLeg("已走到可開打距離", $"走了 {engageMachine.CloseInLegs} 段、重新規劃 {engageMachine.CloseInRepaths} 次，共 {engageMachine.CloseInElapsedMilliseconds / 1000.0:F1} 秒；" +
+			                       $"離目標 {distance:F1} 米（目標碰撞半徑 {hitbox:F1} 米）", player.Position);
 		}
 
 		switch (action) {
+			case EngageAction.CloseIn:
+				var markPosition = mark!.Position;
+				var firstLeg = engageMachine.CloseInLegs <= 1;
+				var stand = firstLeg ? HuntAssistGeometry.StandPointNear(markPosition, player.Position, hitbox + CloseInReach) : markPosition;
+				var closeInDestination = Navmesh.PointOnFloor(stand + new Vector3(0.0f, FloorProbeLift, 0.0f))
+				                         ?? Navmesh.NearestPoint(stand, 5.0f, 5.0f)
+				                         ?? stand;
+				if (!MoveWithYield(closeInDestination)) {
+					HandBackEngage(targetInfo, Strings.HuntEngageReasonOutOfRange, $"要走近但 vnavmesh 不受理移動；離目標 {distance:F1} 米，自動攻擊{HuntGameUi.DescribeRangeCode(rangeCode)}", player.Position);
+					return;
+				}
+
+				engageMoveIssued = true;
+				engageMovePlannedFor = markPosition;
+				var closeInDetail = $"第 {engageMachine.CloseInLegs}/{EngageMachine.MaxCloseInLegs} 段，離目標 {distance:F1} 米（目標碰撞半徑 {hitbox:F1} 米），" +
+				                    $"自動攻擊{HuntGameUi.DescribeRangeCode(rangeCode)}；尋路終點 {FormatPosition(closeInDestination)}（{(firstLeg ? $"碰撞圈外 {CloseInReach:F1} 米" : "目標中心")}），步行";
+				if (engageLegLogged == engageMachine.CloseInLegs) {
+					Service.Log.Debug($"[HuntAssist] 走近重新規劃（目標移動超過 {CloseInRepathMove:F0} 米）：{closeInDetail}。");
+				}
+				else {
+					engageLegLogged = engageMachine.CloseInLegs;
+					LogLeg(firstLeg ? "不在射程內，走近" : "上一段走完仍不在射程內，再走近", $"{closeInDetail}；進射程就停下開打，最多 {EngageMachine.MaxCloseInLegs} 段、{EngageMachine.CloseInTimeoutMilliseconds / 1000} 秒", player.Position);
+				}
+
+				return;
+
 			case EngageAction.Dismount:
 				var sent = HuntGameUi.Dismount();
 				if (engageMachine.DismountPresses is 1) {
-					LogLeg("開始下坐騎", $"{targetInfo.Name} 離 {distance:F1} 米、在射程內，人在坐騎上{(HuntFlight.IsFlying ? "（飛行中，第一下只會降落）" : "")}；" +
+					LogLeg("開始下坐騎", $"{targetInfo.Name} 離 {distance:F1} 米（騎乘中自動攻擊{HuntGameUi.DescribeRangeCode(rangeCode)}，不採用），人在坐騎上{(HuntFlight.IsFlying ? "（飛行中，第一下只會降落）" : "")}；" +
 					                   $"送「跳下」（遊戲回傳 {sent}），每 {EngageMachine.DismountPressIntervalMilliseconds / 1000.0:F1} 秒最多一次，最多等 {EngageMachine.DismountTimeoutMilliseconds / 1000} 秒", player.Position);
 				}
 				else {
@@ -1868,6 +2020,7 @@ public sealed class HuntAssistController {
 					EngageStop.OtherTarget => Strings.HuntEngageReasonOtherTarget,
 					EngageStop.Untargetable => Strings.HuntEngageReasonUntargetable,
 					EngageStop.RangeUnknown or EngageStop.OutOfRange => Strings.HuntEngageReasonOutOfRange,
+					EngageStop.CloseInFailed => string.Format(Strings.HuntEngageReasonCloseInFailed, engageMachine.CloseInLegs, engageMachine.CloseInElapsedMilliseconds / 1000.0),
 					EngageStop.AutoAttackBlocked => EngageFallbackReason(Strings.HuntEngageReasonAutoAttack),
 					_ => EngageFallbackReason(Strings.HuntEngageReasonNoCombat),
 				};
@@ -1879,7 +2032,8 @@ public sealed class HuntAssistController {
 				}
 
 				var wrath = engageMachine.Requested ? "已請 WrathCombo 開打、它沒有接手" : engageNoWrathReason ?? "還沒請 WrathCombo 開打";
-				HandBackEngage(targetInfo, reason, $"{stop}；{wrath}；離目標 {distance:F1} 米，{(HuntFlight.IsMounted ? "騎乘中" : "沒有騎乘")}，自動攻擊{(frame.AutoAttacking ? "開著" : "沒開")}，{(otherTarget ? "選著別的目標" : "沒有選別的目標")}", player.Position);
+				HandBackEngage(targetInfo, reason, $"{stop}；{wrath}；離目標 {distance:F1} 米（目標碰撞半徑 {hitbox:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}，" +
+				                                   $"走近 {engageMachine.CloseInLegs} 段，{(HuntFlight.IsMounted ? "騎乘中" : "沒有騎乘")}，自動攻擊{(frame.AutoAttacking ? "開著" : "沒開")}，{(otherTarget ? "選著別的目標" : "沒有選別的目標")}", player.Position);
 				return;
 		}
 	}
@@ -2044,7 +2198,8 @@ public sealed class HuntAssistController {
 	}
 
 	/// <summary>DailyDuty 自己用 <see cref="MoveWithYield"/> 送路徑的步驟。其餘（傳送、城內傳送、上坐騎）是 Lifestream 或遊戲在動。</summary>
-	private bool StepOwnsMovement => Step is HuntAssistStep.ApproachingAetheryte or HuntAssistStep.Walking or HuntAssistStep.Patrolling or HuntAssistStep.ApproachingTarget;
+	private bool StepOwnsMovement => Step is HuntAssistStep.ApproachingAetheryte or HuntAssistStep.Walking or HuntAssistStep.Patrolling or HuntAssistStep.ApproachingTarget
+	                                 || Step is HuntAssistStep.EngagingTarget && engageMoveIssued;
 
 	/// <summary>放下讓位、保留租約（下一段 <see cref="PrepareMoveLease"/> 再押）。租約已不在就丟掉憑證。</summary>
 	private void DropYieldOnInput() {
@@ -2102,6 +2257,20 @@ public sealed class HuntAssistController {
 
 		inputYieldUnavailableLogged = true;
 		Service.Log.Information($"[HuntAssist] 手動操作讓位無法使用：{why}；照舊一偵測到手動移動就結束（本次載入只記這一次）。");
+	}
+
+	/// <summary>傳送沒開始時記下當下可能擋住傳送的狀態，只記不改行為。</summary>
+	private void LogTeleportNotStarted(bool viaLifestream, uint aetheryteId) {
+		var condition = Service.Condition;
+		var flags = new List<string>();
+		if (condition[ConditionFlag.WaitingForDutyFinder]) flags.Add("任務搜尋器確認中");
+		if (condition[ConditionFlag.WaitingForDuty]) flags.Add("等待進入任務");
+		if (condition[ConditionFlag.InDutyQueue]) flags.Add("任務排隊中");
+		if (condition[ConditionFlag.InCombat]) flags.Add("戰鬥中");
+		if (condition[ConditionFlag.Casting]) flags.Add("詠唱中");
+		if (IsOccupied(condition)) flags.Add("對話或事件中");
+		if (condition[ConditionFlag.BetweenAreas] || condition[ConditionFlag.BetweenAreas51]) flags.Add("讀取中");
+		LogLeg("傳送沒有開始", $"{(viaLifestream ? "Lifestream" : "遊戲傳送")} 不受理乙太之光 {aetheryteId}；當下狀態：{(flags.Count is 0 ? "沒有已知會擋傳送的狀態" : string.Join("、", flags))}");
 	}
 
 	/// <summary>Fallback teleport for when Lifestream is not installed - the game's own Telepo.</summary>

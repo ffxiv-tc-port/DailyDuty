@@ -1375,4 +1375,16 @@
     <data name="HuntEngageReasonStillMounted" xml:space="preserve">
         <value>沒能下坐騎（等了 {0} 秒仍在坐騎上）</value>
     </data>
+    <data name="HuntEngageReasonCloseInFailed" xml:space="preserve">
+        <value>走近 {0} 段（{1:F0} 秒）仍不在自動攻擊射程內，可能被地形擋住</value>
+    </data>
+    <data name="HuntAssistPatrolCompleteRounds" xml:space="preserve">
+        <value>巡邏結束：巡了 {0} 輪都沒有發現目標。</value>
+    </data>
+    <data name="HuntAssistPatrolRepeat" xml:space="preserve">
+        <value>沒發現目標時再巡幾輪</value>
+    </data>
+    <data name="HuntAssistPatrolRepeatHelp" xml:space="preserve">
+        <value>巡完一輪沒發現目標時（例如目標剛被別人打倒、還沒重新出現），從目前位置把出現點全部再巡一輪，最多再巡這麼多輪。0＝巡完一輪就停。</value>
+    </data>
 </root>

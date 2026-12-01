@@ -1375,4 +1375,16 @@ Limited to once per 5 mins</value>
     <data name="HuntEngageReasonStillMounted" xml:space="preserve">
         <value>could not get off the mount (still mounted after {0} seconds)</value>
     </data>
+    <data name="HuntEngageReasonCloseInFailed" xml:space="preserve">
+        <value>still out of auto-attack range after walking closer ({0} legs, {1:F0} seconds) - the terrain may be in the way</value>
+    </data>
+    <data name="HuntAssistPatrolCompleteRounds" xml:space="preserve">
+        <value>Patrol finished - the mark was not found in {0} rounds.</value>
+    </data>
+    <data name="HuntAssistPatrolRepeat" xml:space="preserve">
+        <value>Extra patrol rounds when the mark is not found</value>
+    </data>
+    <data name="HuntAssistPatrolRepeatHelp" xml:space="preserve">
+        <value>When a full sweep finds nothing (for example the mark was just defeated by someone else and has not reappeared yet), sweep all spawn points again from where you are, up to this many more times. 0 = stop after one sweep.</value>
+    </data>
 </root>

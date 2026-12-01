@@ -59,6 +59,17 @@ public class HuntMarksWeekly : HuntMarksBase {
 		// SliderFloat reports true every frame while dragging - only persist once it settles.
 		if (ImGui.IsItemDeactivatedAfterEdit()) configChanged = true;
 
+		ImGui.TextUnformatted(Strings.HuntAssistPatrolRepeat);
+		ImGuiComponents.HelpMarker(Strings.HuntAssistPatrolRepeatHelp);
+
+		var repeatRounds = config.PatrolRepeatRounds;
+		ImGuiTweaks.SetFullWidth();
+		if (ImGui.SliderInt("##PatrolRepeatRounds", ref repeatRounds, 0, HuntAssistConfig.MaximumPatrolRepeatRounds)) {
+			config.PatrolRepeatRounds = repeatRounds;
+		}
+
+		if (ImGui.IsItemDeactivatedAfterEdit()) configChanged = true;
+
 		configChanged |= ImGui.Checkbox(Strings.HuntAssistPatrolAfterZone, ref config.PatrolAfterZoneTeleport);
 		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAssistPatrolAfterZoneHelp);
 
