@@ -317,8 +317,18 @@ public unsafe class DutyRoulette : BaseModules.Modules.DailyTask<DutyRouletteDat
         }
     }
 
-    private AtkComponentNode* GetListHeaderComponentNode(AddonContentsFinder* addon)
-        => addon->DutyList->CategoryItemRendererList->AtkComponentListItemRenderer->ComponentNode;
+    /// <summary>任何一跳還沒建好就回 null（不建重置計時節點），比照 <see cref="OnContentsFinderSetup"/> 逐跳判空。</summary>
+    private AtkComponentNode* GetListHeaderComponentNode(AddonContentsFinder* addon) {
+        var dutyList = addon->DutyList;
+        var categoryList = dutyList is null ? null : dutyList->CategoryItemRendererList;
+        var renderer = categoryList is null ? null : categoryList->AtkComponentListItemRenderer;
+        if (renderer is null) {
+            Service.Log.Information($"[DutyRoulette] 任務搜尋器的清單標頭還沒建好（{(dutyList is null ? "清單元件" : categoryList is null ? "分類項目清單" : "項目算繪器")}為空），這次不建每日重置計時。");
+            return null;
+        }
+
+        return renderer->ComponentNode;
+    }
 
     private SeString GetHintText()
         => SeString.Parse(new SeStringBuilder()

@@ -87,7 +87,8 @@ public class TodoCategoryNode : SimpleComponentNode {
 			}
 			
 			if (module.HasClickableLink) {
-				newTaskNode.AddEvent(AddonEventType.MouseClick, _ => PayloadController.GetDelegateForPayload(module.ClickableLinkPayloadId).Invoke(0, null!), true);
+				// 與 TodoTaskNode.Refresh 用同一個方法：RemoveEvent 照委派相等比對，匿名 lambda 移不掉。
+				newTaskNode.AddEvent(AddonEventType.MouseClick, newTaskNode.OnClick, true);
 			}
 
 			if (module is { HasTooltip: true } or { HasClickableLink: true }) {
