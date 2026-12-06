@@ -163,17 +163,20 @@ public unsafe class DutyRoulette : BaseModules.Modules.DailyTask<DutyRouletteDat
         modifiedIndexes.Clear();
     }
 
-    private void OnPopulateHook(AtkUnitBase* unitBase, AtkComponentListItemPopulator.ListItemInfo* listItemInfo, AtkResNode** nodeList) => HookSafety.ExecuteSafe(() => {
-        var index = listItemInfo->ListItem->Renderer->OwnerNode->NodeId;
-        
+    // 遊戲自己的填充先做、我方上色在後：上色任何一步判不過或擲例外，只少這一列的顏色，不會讓整列沒填。
+    private void OnPopulateHook(AtkUnitBase* unitBase, AtkComponentListItemPopulator.ListItemInfo* listItemInfo, AtkResNode** nodeList) {
+        HookSafety.ExecuteSafe(() => onDutyListPopulate!.OriginalDisposeSafe(unitBase, listItemInfo, nodeList), Service.Log);
+        HookSafety.ExecuteSafe(() => ColorDutyListRow(listItemInfo, nodeList), Service.Log);
+    }
+
+    private void ColorDutyListRow(AtkComponentListItemPopulator.ListItemInfo* listItemInfo, AtkResNode** nodeList) {
+        if (!DutyListRow.TryRead(listItemInfo, nodeList, out var index, out var dutyNameText, out var dutyNameTextNode, out var levelTextNode)) return;
+
         // 🔴 用 CStringPointer.ExtractText() 而不是 ToString():後者把整段位元組當 UTF-8 直接解碼、不剝 SeString payload,
         //    而比對的另一端 roulette.Category.ExtractText() 是 Lumina 的解析器(payload 已剝掉)。
         //    兩端基準不同時比不中的後果是靜默的:dutyInfo 為 null → 該列不上色、也不會被當成隨機任務追蹤。
-        var dutyName = listItemInfo->ListItem->StringValues[0].ExtractText();
+        var dutyName = dutyNameText.ExtractText();
         ContentRoulette? dutyInfo = GetRouletteByCategory().TryGetValue(dutyName, out var matched) ? matched : null;
-
-        var dutyNameTextNode = (AtkTextNode*) nodeList[3];
-        var levelTextNode = (AtkTextNode*) nodeList[4];
 
         if (Config.ColorContentFinder) {
             
@@ -192,8 +195,9 @@ public unsafe class DutyRoulette : BaseModules.Modules.DailyTask<DutyRouletteDat
             else if (dutyInfo is { } roulette) {
                 
                 // If this roulette is being tracked, apply color
-                if (Config.TaskConfig.FirstOrDefault(task => task.RowId == roulette.RowId) is { Enabled: true }) {
-                    var isRouletteCompleted = InstanceContent.Instance()->IsRouletteComplete((byte) roulette.RowId);
+                if (Config.TaskConfig.FirstOrDefault(task => task.RowId == roulette.RowId) is { Enabled: true }
+                    && InstanceContent.Instance() is var instanceContent && instanceContent is not null) {
+                    var isRouletteCompleted = instanceContent->IsRouletteComplete((byte) roulette.RowId);
                     dutyNameTextNode->TextColor = isRouletteCompleted ? Config.CompleteColor.ToByteColor() : Config.IncompleteColor.ToByteColor();
 
                     modifiedIndexes.Add(index);
@@ -209,9 +213,7 @@ public unsafe class DutyRoulette : BaseModules.Modules.DailyTask<DutyRouletteDat
         if (infoTextNode is not null) {
             infoTextNode.IsVisible = modifiedIndexes.Count is not 0;
         }
-    
-        onDutyListPopulate!.OriginalDisposeSafe(unitBase, listItemInfo, nodeList);
-    }, Service.Log);
+    }
 
     // 表在一次遊戲執行中不變：建一次。TryAdd 依列序保留第一筆，與原本 FirstOrNull 整表掃描的命中結果相同。
     private static Dictionary<string, ContentRoulette>? rouletteByCategory;
