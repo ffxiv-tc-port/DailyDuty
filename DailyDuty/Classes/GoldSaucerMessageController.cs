@@ -8,6 +8,10 @@ namespace DailyDuty.Classes;
 public unsafe class GoldSaucerEventArgs(int* data, byte eventId) : EventArgs {
     public int* Data = data;
     public byte EventId = eventId;
+
+    /// <summary>診斷用：data[0..4]（接收端本來就讀到 data[4]）；指標為空時寫 null。</summary>
+    public string DescribeData()
+        => Data is null ? "null" : $"[{Data[0]}, {Data[1]}, {Data[2]}, {Data[3]}, {Data[4]}]";
 }
 
 public unsafe class GoldSaucerMessageController : IDisposable {

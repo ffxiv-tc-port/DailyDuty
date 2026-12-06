@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Drawing;
 using System.Numerics;
 using DailyDuty.Classes;
@@ -123,8 +124,14 @@ public unsafe class MiniCactpot : BaseModules.Modules.Daily<MiniCactpotData, Min
         DataChanged = true;
     }
 
+    // 還沒確定這兩位 NPC 會收到哪些事件編號，先收證據再決定要不要比照時尚品鑑分流。
+    private readonly HashSet<byte> loggedEventIds = [];
+
     public void GoldSaucerUpdate(GoldSaucerEventArgs data) {
         if (Service.TargetManager.Target?.BaseId is not HuntBoards.MiniCactpotBrokerObjectId) return;
+        if (loggedEventIds.Add(data.EventId)) {
+            Service.Log.Information($"[MiniCactpot] 選著仙人微彩發放員時收到事件 {data.EventId}，data {data.DescribeData()}；照舊{(data.EventId == 5 ? "以 data[4] 更新剩餘次數" : "把剩餘次數設成 0")}（每個事件編號只記一次）。");
+        }
 
         if (data.EventId == 5) {
             Data.AllowancesRemaining = data.Data[4];

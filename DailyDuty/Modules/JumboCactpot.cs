@@ -172,8 +172,15 @@ public unsafe class JumboCactpot : BaseModules.Modules.Special<JumboCactpotData,
 		Payload = PayloadId.JumboCactpotTravel,
 	};
     
+	// 還沒確定這兩位 NPC 會收到哪些事件編號，先收證據再決定要不要比照時尚品鑑分流。
+	private readonly HashSet<byte> loggedEventIds = [];
+
 	public void GoldSaucerUpdate(GoldSaucerEventArgs data) {
 		if (Service.TargetManager.Target?.BaseId is not HuntBoards.JumboCactpotBrokerObjectId) return;
+		if (loggedEventIds.Add(data.EventId)) {
+			Service.Log.Information($"[JumboCactpot] 選著仙人彩發放員時收到事件 {data.EventId}，data {data.DescribeData()}；照舊重填票券（每個事件編號只記一次）。");
+		}
+
 		Data.Tickets.Clear();
 
 		for(var i = 0; i < 3; ++i) {
