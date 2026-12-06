@@ -82,11 +82,12 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
 
         ImGuiTweaks.DisabledButton(Strings.ClearAll, () => {
             TaskConfig.ConfigList.ForEach(task => task.Enabled = false);
+            ConfigChanged = true;
         });
     }
 
     private void DrawDutyFinderWarnings() {
-        ImGui.Checkbox(Strings.EnableDutyFinderWarnings, ref EnableContentFinderWarning);
+        ConfigChanged |= ImGui.Checkbox(Strings.EnableDutyFinderWarnings, ref EnableContentFinderWarning);
         if (!EnableContentFinderWarning) return;
 
         ImGui.TextWrapped(Strings.DutyFinderWarningHelp);
@@ -125,7 +126,10 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
 
         ImGui.Spacing();
 
-        ImGuiTweaks.DisabledButton(Strings.ClearAll, WarningEntries.Clear);
+        ImGuiTweaks.DisabledButton(Strings.ClearAll, () => {
+            WarningEntries.Clear();
+            ConfigChanged = true;
+        });
     }
 }
 
