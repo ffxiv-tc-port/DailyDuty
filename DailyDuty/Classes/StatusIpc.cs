@@ -279,7 +279,7 @@ public sealed class StatusIpc : IDisposable {
         var hadTrip = travelRunning;
 
         try {
-            // 沒在跑時 Cancel() 什麼都不做；照樣排，免得錯過同一幀才出發的行程。
+            // 沒在跑時照樣排：Cancel() 一律記一次「已取消」結束，每週通緝令的自動接續靠它停下；也不會錯過同一幀才出發的行程。
             _ = Service.Framework.Run(() => RunCancelRequest());
         }
         catch (Exception ex) {

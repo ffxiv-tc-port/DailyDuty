@@ -955,8 +955,12 @@ public sealed class HuntAssistController {
 			hopIdleClock.Reset();
 
 			if (stepClock.Elapsed > AethernetTimeout) {
-				Lifestream.Abort();
-				LogLeg("城內傳送放棄", $"Lifestream 忙碌超過 {AethernetTimeout.TotalSeconds:F0} 秒，已中止，改用走的");
+				// 只中止自己發出的；旗標已放掉＝忙的是別人的工作，不碰。
+				var ours = lifestreamOwned;
+				if (ours) Lifestream.Abort();
+				LogLeg("城內傳送放棄", ours
+					? $"Lifestream 忙碌超過 {AethernetTimeout.TotalSeconds:F0} 秒，已中止，改用走的"
+					: $"Lifestream 忙碌超過 {AethernetTimeout.TotalSeconds:F0} 秒，但忙的不是本插件發出的傳送，不中止，改用走的");
 				EnterStep(HuntAssistStep.Walking, WalkingStatus);
 			}
 
@@ -1004,7 +1008,11 @@ public sealed class HuntAssistController {
 			// 要自動接取時站進遊戲的互動距離才停；路徑走完了還不夠近就朝告示板物件再走，次數用完才交給接取那一步判斷。
 			if (acceptBillRowId is not 0 && !BoardInteractable(playerPosition, out var boardPosition, out var boardId)) {
 				var now = Environment.TickCount64;
-				if (moveIssued && (Navmesh.PathfindInProgress || Navmesh.IsPathRunning || boardNudges > 0 && now - boardNudgeAt < BoardNudgeGraceMilliseconds)) return;
+				if (moveIssued && (Navmesh.PathfindInProgress || Navmesh.IsPathRunning || boardNudges > 0 && now - boardNudgeAt < BoardNudgeGraceMilliseconds)) {
+					// 頂在告示板前路徑永遠不結束時，也要照走路的戰鬥／時限規則停下。
+					StopWalkOnCombatOrTimeout();
+					return;
+				}
 				if (boardPosition is { } boardAt && boardNudges < MaxBoardNudges && TryNudgeTowardBoard(boardAt, boardId, playerPosition, now)) return;
 			}
 
@@ -1060,17 +1068,7 @@ public sealed class HuntAssistController {
 			return;
 		}
 
-		if (Service.Condition[ConditionFlag.InCombat]) {
-			StopMovement();
-			Fail(Strings.HuntAssistStoppedInCombat);
-			return;
-		}
-
-		if (stepClock.Elapsed > WalkTimeout) {
-			StopMovement();
-			Fail(Strings.HuntAssistStoppedTimeout);
-			return;
-		}
+		if (StopWalkOnCombatOrTimeout()) return;
 
 		// vnavmesh going idle means it either arrived or the player took the controls back
 		// (its "cancel path on user input" option). Either way we stop rather than re-issue.
@@ -1078,6 +1076,23 @@ public sealed class HuntAssistController {
 		if (Navmesh.PathfindInProgress || Navmesh.IsPathRunning) return;
 
 		Finish(Strings.HuntAssistStatusStopped, HuntTripEnd.UserTookOver);
+	}
+
+	/// <summary>走路那一步已送出移動之後才用（<see cref="stepClock"/> 從送出那一刻起算）。回 true＝已停下。</summary>
+	private bool StopWalkOnCombatOrTimeout() {
+		if (Service.Condition[ConditionFlag.InCombat]) {
+			StopMovement();
+			Fail(Strings.HuntAssistStoppedInCombat);
+			return true;
+		}
+
+		if (stepClock.Elapsed > WalkTimeout) {
+			StopMovement();
+			Fail(Strings.HuntAssistStoppedTimeout);
+			return true;
+		}
+
+		return false;
 	}
 
 	private void UpdateTeleportToZone() {
@@ -1949,6 +1964,8 @@ public sealed class HuntAssistController {
 				                         ?? Navmesh.NearestPoint(stand, 5.0f, 5.0f)
 				                         ?? stand;
 				if (!MoveWithYield(closeInDestination)) {
+					// 重新規劃被拒時上一段可能還在走（ClosingIn 仍為真，上面沒停）；交還前停掉，與擲例外的交還一致。
+					if (engageMoveIssued) StopMovement();
 					HandBackEngage(targetInfo, Strings.HuntEngageReasonOutOfRange, $"要走近但 vnavmesh 不受理移動；離目標 {distance:F1} 米，自動攻擊{HuntGameUi.DescribeRangeCode(rangeCode)}", player.Position);
 					return;
 				}

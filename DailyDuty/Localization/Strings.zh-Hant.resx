@@ -988,6 +988,9 @@
     <data name="HuntAssistNavmeshNotReady" xml:space="preserve">
         <value>vnavmesh 無法規劃路徑，已改為在地圖上標記{0}的位置。</value>
     </data>
+    <data name="HuntAssistNavmeshOwnedFallback" xml:space="preserve">
+        <value>這一版 vnavmesh 沒有帶擁有者的導航端點：討伐輔助停下時會連別的插件的 vnavmesh 路徑一起停。</value>
+    </data>
     <data name="HuntAssistLifestreamMissing" xml:space="preserve">
         <value>未安裝 Lifestream，改用遊戲內建的傳送功能。</value>
     </data>

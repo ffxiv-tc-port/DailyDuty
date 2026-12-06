@@ -988,6 +988,9 @@ Limited to once per 5 mins</value>
     <data name="HuntAssistNavmeshNotReady" xml:space="preserve">
         <value>vnavmesh could not path here - {0} was flagged on your map instead.</value>
     </data>
+    <data name="HuntAssistNavmeshOwnedFallback" xml:space="preserve">
+        <value>This vnavmesh version has no owner-scoped endpoints: stopping the hunt assistant will also stop other plugins' vnavmesh paths.</value>
+    </data>
     <data name="HuntAssistLifestreamMissing" xml:space="preserve">
         <value>Lifestream is not installed - using the game's own teleport.</value>
     </data>

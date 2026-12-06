@@ -2995,6 +2995,15 @@ namespace DailyDuty.Localization {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to This vnavmesh version has no owner-scoped endpoints: stopping the hunt assistant will also stop other plugins' vnavmesh paths..
+        /// </summary>
+        internal static string HuntAssistNavmeshOwnedFallback {
+            get {
+                return ResourceManager.GetString("HuntAssistNavmeshOwnedFallback", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Lifestream is not installed - using the game's own teleport..
         /// </summary>
         internal static string HuntAssistLifestreamMissing {
