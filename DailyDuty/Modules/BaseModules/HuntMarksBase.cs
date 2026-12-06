@@ -31,9 +31,27 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 
 	// 打完自動前往下一張：狀態只在記憶體裡，載入、登入都從 Off 開始。
 	private readonly HuntChainMachine chain = new();
-	private readonly HashSet<uint> chainCompleteSeen = [];
-	private uint chainCompletedRow;
-    
+	private readonly HuntChainCompletions chainCompletions = new();
+
+	// 模組只在登出時 Unload、登入時 Load：兩處都是換角色的邊界。
+	public override void Load() {
+		EndChainAtCharacterBoundary();
+		base.Load();
+	}
+
+	public override void Unload() {
+		EndChainAtCharacterBoundary();
+		base.Unload();
+	}
+
+	private void EndChainAtCharacterBoundary() {
+		if (chain.StopAtCharacterBoundary(out var wasSettling)) {
+			OnChainStopped(HuntChainStop.LoggedOut, wasSettling, string.Empty);
+		}
+
+		chainCompletions.Clear();
+	}
+
 	public override void Update() {
 		// 直接走底下的 List：經 TaskData 自己的 GetEnumerator() 每次都會裝箱一個列舉器。
 		foreach (var task in Data.TaskData.DataList) {
@@ -157,9 +175,9 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 		if (!chain.Arm(controller.TripSerial, controller.EndSerial, Environment.TickCount64)) return;
 
 		// 只有開始之後才變成完成的那一張算數；按下之前就完成的不觸發。
-		chainCompleteSeen.Clear();
+		chainCompletions.Clear();
 		foreach (var task in Data.TaskData.DataList) {
-			if (task.Complete) chainCompleteSeen.Add(task.RowId);
+			if (task.Complete) chainCompletions.MarkSeen(task.RowId);
 		}
 
 		Service.Log.Information($"[HuntAssist] 自動接續開始：使用者按下「{what}」（通緝令 {orderTypeRowId}）；之後每打完一張通緝目標，戰鬥結束並停穩 " +
@@ -211,15 +229,7 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 	private bool TrackChainCompletions() {
 		var newly = false;
 		foreach (var task in Data.TaskData.DataList) {
-			if (!task.Complete) {
-				chainCompleteSeen.Remove(task.RowId);
-				continue;
-			}
-
-			if (chainCompleteSeen.Add(task.RowId)) {
-				newly = true;
-				chainCompletedRow = task.RowId;
-			}
+			newly |= chainCompletions.Observe(task.RowId, task.Complete);
 		}
 
 		return newly;
@@ -258,10 +268,10 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 			_ => stop.ToString(),
 		};
 
-		Service.Log.Information($"[HuntAssist] 自動接續中止：{reason}{(wasSettling ? $"；通緝令 {chainCompletedRow} 已完成、正等出發" : string.Empty)}。");
+		Service.Log.Information($"[HuntAssist] 自動接續中止：{reason}{(wasSettling ? $"；通緝令 {chainCompletions.LastCompletedRow} 已完成、正等出發" : string.Empty)}。");
 
-		// 已經打完、使用者在等它出發時才說；其餘情況行程自己的訊息已經講過。
-		if (wasSettling) HuntAssistController.PrintMessage(Strings.HuntChainNotContinued);
+		// 已經打完、使用者在等它出發時才說；其餘情況行程自己的訊息已經講過。登出時不說：使用者已經離開這個角色。
+		if (wasSettling && stop is not HuntChainStop.LoggedOut) HuntAssistController.PrintMessage(Strings.HuntChainNotContinued);
 	}
 
 	/// <summary>先去已接通緝令的目標（同「前往目標地圖」／「巡邏重生點」），沒有才去下一張的告示板（同「帶我去」）。</summary>
@@ -271,7 +281,7 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 
 		if (!HasIncompleteTrackedBill()) {
 			chain.Stop();
-			Service.Log.Information($"[HuntAssist] 自動接續結束：通緝令 {chainCompletedRow} 已完成，追蹤中的每週通緝令全部完成。");
+			Service.Log.Information($"[HuntAssist] 自動接續結束：通緝令 {chainCompletions.LastCompletedRow} 已完成，追蹤中的每週通緝令全部完成。");
 			HuntAssistController.PrintMessage(Strings.HuntChainAllDone);
 			return;
 		}
@@ -309,7 +319,7 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 		}
 
 		chain.DepartStarted(controller.TripSerial, controller.EndSerial, Environment.TickCount64);
-		Service.Log.Information($"[HuntAssist] 自動接續下一張：通緝令 {chainCompletedRow} 已完成，戰鬥結束後 {settledFor:F1} 秒出發；{leg}（通緝令 {orderTypeRowId}）。");
+		Service.Log.Information($"[HuntAssist] 自動接續下一張：通緝令 {chainCompletions.LastCompletedRow} 已完成，戰鬥結束後 {settledFor:F1} 秒出發；{leg}（通緝令 {orderTypeRowId}）。");
 		HuntAssistController.PrintMessage(Strings.HuntChainDeparting);
 	}
 

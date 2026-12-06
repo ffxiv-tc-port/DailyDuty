@@ -1,6 +1,38 @@
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace DailyDuty.Classes.HuntAssist;
+
+/// <summary>
+/// 自動接續開始之後才變成完成的通緝令。契約：換角色時一定 <see cref="Clear"/>，
+/// 否則上一個角色已完成的單會被當成這個角色的新完成。
+/// </summary>
+internal sealed class HuntChainCompletions {
+	private readonly HashSet<uint> seen = [];
+
+	/// <summary>最近一張變成完成的通緝令，只給 log。</summary>
+	public uint LastCompletedRow { get; private set; }
+
+	public int SeenCount => seen.Count;
+
+	public void Clear() => seen.Clear();
+
+	/// <summary>開始接續當下就已完成的單：之後不算新完成。</summary>
+	public void MarkSeen(uint rowId) => seen.Add(rowId);
+
+	/// <returns>true＝這一張這次才變成完成。</returns>
+	public bool Observe(uint rowId, bool complete) {
+		if (!complete) {
+			seen.Remove(rowId);
+			return false;
+		}
+
+		if (!seen.Add(rowId)) return false;
+
+		LastCompletedRow = rowId;
+		return true;
+	}
+}
 
 /// <summary>一趟行程怎麼結束的；<see cref="HuntAssistController"/> 每次結束（含沒在跑時的取消）都記一筆。</summary>
 public enum HuntTripEnd {
@@ -61,7 +93,7 @@ internal readonly record struct HuntChainFrame(
 
 /// <summary>
 /// 「打完自動前往下一張」的狀態機。只有 <see cref="Arm"/>（使用者自己按出發）能從 Off 開始；
-/// 載入、登入、換區都不會。只依賴 System.Numerics，離線探針直接編譯這個檔。
+/// 載入、登入、換區都不會。只依賴 System，離線探針直接編譯這個檔。
 /// </summary>
 internal sealed class HuntChainMachine {
 	public const long CalmMilliseconds = 3_000;
@@ -103,6 +135,16 @@ internal sealed class HuntChainMachine {
 	public void Stop() {
 		Phase = HuntChainPhase.Off;
 		calmSince = -1;
+	}
+
+	/// <summary>換角色（登出，或登入時發現上一個角色還沒收掉）：當場停下，不等下一幀。</summary>
+	/// <returns>true＝原本在接續中；<paramref name="wasSettling"/>＝已有一張完成、正等出發。</returns>
+	public bool StopAtCharacterBoundary(out bool wasSettling) {
+		wasSettling = Phase is HuntChainPhase.Settling;
+		if (Phase is HuntChainPhase.Off) return false;
+
+		Stop();
+		return true;
 	}
 
 	/// <returns>要不要出發（true＝呼叫端去找下一張）；<paramref name="stop"/> 不是 None＝已停止，原因在裡面。</returns>
