@@ -106,51 +106,51 @@ public abstract unsafe class RaidsBase : Modules.WeeklyTask<ModuleTaskData<Conte
 	private LuminaTaskData<ContentFinderCondition>? GetDataForCurrentZone()
 		=> Data.TaskData.FirstOrDefault(task => task.RowId == GameMain.Instance()->CurrentContentFinderConditionId);
 
-	private bool IsDataStale(ICollection<ContentFinderCondition> dutyList) {
-		// Are there any new duties that we might need to add?
-		var newDutiesAvailable = dutyList.Any(duty => !Data.TaskData.Any(task => task.RowId == duty.RowId));
-		
-		// Are there any duties that we might have that we need to remove?
-		var tooManyDuties = false;
-		
-		// Check every duty in saved task data
-		foreach (var taskDataDuty in Data.TaskData) {
-			
-			// If this duty doesn't match ANY of the new duties, then we have too many.
-			if (!dutyList.Any(newDuty => newDuty.RowId == taskDataDuty.RowId)) {
-				tooManyDuties = true;
-			}
-			// else this duty is in the list, it's good to keep.
-		}
-		
-		return newDutiesAvailable || tooManyDuties;
+	/// <summary>列號集合與副本清單不同（多或少都算；不看順序與重複）。</summary>
+	private static bool RowsDiffer(IEnumerable<uint> rowIds, ICollection<ContentFinderCondition> dutyList) {
+		var rows = rowIds.ToHashSet();
+		return !rows.SetEquals(dutyList.Select(duty => duty.RowId));
 	}
 
-	private void CheckForDutyListUpdate(List<ContentFinderCondition> dutyList) { 
-		if (IsDataStale(dutyList) || Config.TaskConfig.Count is 0 || Data.TaskData.Count is 0) {
-			Config.TaskConfig.Clear();
+	private void CheckForDutyListUpdate(List<ContentFinderCondition> dutyList) {
+		var dataStale = RowsDiffer(Data.TaskData.Select(task => task.RowId), dutyList) || Config.TaskConfig.Count is 0 || Data.TaskData.Count is 0;
+		// 只有設定過期＝複製了別的角色、清單變動前存的設定；資料照舊，只重建設定。
+		var configStale = !dataStale && RowsDiffer(Config.TaskConfig.Select(task => task.RowId), dutyList);
+		if (!dataStale && !configStale) return;
+
+		RebuildConfig(dutyList);
+		if (dataStale) {
 			Data.TaskData.Clear();
-	
 			foreach (var duty in dutyList) {
-				Config.TaskConfig.Add(new LuminaTaskConfig<ContentFinderCondition> {
-					RowId = duty.RowId,
-					Enabled = false,
-					TargetCount = 0,
-				});
-			             
 				Data.TaskData.Add(new LuminaTaskData<ContentFinderCondition> {
 					RowId = duty.RowId,
 					Complete = false,
 					CurrentCount = 0,
 				});
 			}
+		}
 
-			// 全部加完才各存一次（每次存都是整份重寫）；清單為空時一筆都沒加，不存。
-			// 先設定後資料：IsDataStale 只比對資料，反過來存若中斷在兩次之間，舊設定會與新資料對不上且不會重建。
-			if (dutyList.Count > 0) {
-				SaveConfig();
-				SaveData();
-			}
+		// 全部加完才各存一次（每次存都是整份重寫）；清單為空時一筆都沒加，不存。
+		// 先設定後資料：兩份都過期時，存到一半中斷也只會剩「只有設定過期」，下次登入照樣重建。
+		if (dutyList.Count > 0) {
+			SaveConfig();
+			if (dataStale) SaveData();
+		}
+	}
+
+	/// <summary>照副本清單重建設定；仍在清單裡的列保留勾選與目標數，新列預設不勾。</summary>
+	private void RebuildConfig(List<ContentFinderCondition> dutyList) {
+		var previous = new Dictionary<uint, LuminaTaskConfig<ContentFinderCondition>>();
+		foreach (var task in Config.TaskConfig) previous.TryAdd(task.RowId, task);
+
+		Config.TaskConfig.Clear();
+		foreach (var duty in dutyList) {
+			var kept = previous.GetValueOrDefault(duty.RowId);
+			Config.TaskConfig.Add(new LuminaTaskConfig<ContentFinderCondition> {
+				RowId = duty.RowId,
+				Enabled = kept?.Enabled ?? false,
+				TargetCount = kept?.TargetCount ?? 0,
+			});
 		}
 	}
 }

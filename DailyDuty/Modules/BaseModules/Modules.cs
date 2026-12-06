@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -72,7 +73,7 @@ public static class Modules {
 
         protected override void UpdateTaskData() {
             IncompleteTaskCount = GetIncompleteCount(Config.TaskConfig, Data.TaskData);
-            TooltipText = string.Join("\n", GetIncompleteRows(Config.TaskConfig, Data.TaskData));
+            TooltipText = string.Join("\n", GetIncompleteRows(ModuleName, Config.TaskConfig, Data.TaskData));
             System.TodoListController.Refresh();
         }
 
@@ -96,7 +97,7 @@ public static class Modules {
 
         protected override void UpdateTaskData() {
             IncompleteTaskCount = GetIncompleteCount(Config.TaskConfig, Data.TaskData);
-            TooltipText = string.Join("\n", GetIncompleteRows(Config.TaskConfig, Data.TaskData));
+            TooltipText = string.Join("\n", GetIncompleteRows(ModuleName, Config.TaskConfig, Data.TaskData));
             System.TodoListController.Refresh();
         }
 
@@ -115,7 +116,7 @@ public static class Modules {
 
         protected override void UpdateTaskData() {
             IncompleteTaskCount = GetIncompleteCount(Config.TaskConfig, Data.TaskData);
-            TooltipText = string.Join("\n", GetIncompleteRows(Config.TaskConfig, Data.TaskData));
+            TooltipText = string.Join("\n", GetIncompleteRows(ModuleName, Config.TaskConfig, Data.TaskData));
             System.TodoListController.Refresh();
         }
     }
@@ -140,42 +141,58 @@ public static class Modules {
         ImGuiHelpers.ScaledDummy(5.0f);
     }
 
-    private static int GetIncompleteCount<TV>(LuminaTaskConfigList<TV> config, LuminaTaskDataList<TV> data) where TV : struct, IExcelRow<TV> {
-        if (config.Count != data.Count) throw new Exception("Task and Data array size are mismatched. Unable to calculate IncompleteCount.");
+    private static readonly ConcurrentDictionary<string, byte> LoggedMissingDataRows = new();
 
-        var count = 0;
-        for (var i = 0; i < config.Count; i++) {
-            var configTask = config.ConfigList[i];
-            var dataTask = data.DataList[i];
+    private static int GetIncompleteCount<TV>(LuminaTaskConfigList<TV> config, LuminaTaskDataList<TV> data) where TV : struct, IExcelRow<TV>
+        => CollectIncompleteTasks(config, data, null).Count;
 
-            if (configTask.RowId != dataTask.RowId) throw new Exception($"Task and Data rows are mismatched. Unable to calculate IncompleteCount.\nConfig RowId: {configTask.RowId} Data RowId: {dataTask.RowId}.");
-
-            if (configTask.Enabled) {
-                var isCountableTaskIncomplete = configTask.TargetCount != 0 && dataTask.CurrentCount < configTask.TargetCount;
-                var isNonCountableTaskIncomplete = configTask.TargetCount == 0 && !dataTask.Complete;
-                
-                if (isCountableTaskIncomplete || isNonCountableTaskIncomplete) count++;
+    private static IEnumerable<string> GetIncompleteRows<TV>(ModuleName moduleName, LuminaTaskConfigList<TV> config, LuminaTaskDataList<TV> data) where TV : struct, IExcelRow<TV> {
+        var tasks = CollectIncompleteTasks(config, data, missing => {
+            if (LoggedMissingDataRows.TryAdd($"{moduleName}:{missing.RowId}", 0)) {
+                Service.Log.Information($"[{moduleName}] 設定裡勾選的第 {missing.RowId} 列（{missing.Label()}）在資料裡沒有，當作未完成。設定 {config.Count} 列、資料 {data.Count} 列。");
             }
-        }
+        });
 
-        return count;
+        foreach (var task in tasks) yield return task.Label();
     }
 
-    private static IEnumerable<string> GetIncompleteRows<TV>(LuminaTaskConfigList<TV> config, LuminaTaskDataList<TV> data) where TV : struct, IExcelRow<TV> {
-        if (config.Count != data.Count) throw new Exception("Task and Data array size are mismatched. Unable to calculate IncompleteCount.");
+    /// <summary>
+    /// 以設定清單為準、照列號找資料；兩份清單對不上（跨版本殘留、複製別的角色的設定）也不擲。
+    /// 資料裡沒有的已勾選列算未完成（待辦看得見），交給 <paramref name="onMissingData"/> 記錄。
+    /// 兩份逐列一致時結果與照索引逐筆比對相同。
+    /// </summary>
+    private static List<LuminaTaskConfig<TV>> CollectIncompleteTasks<TV>(LuminaTaskConfigList<TV> config, LuminaTaskDataList<TV> data, Action<LuminaTaskConfig<TV>>? onMissingData) where TV : struct, IExcelRow<TV> {
+        var aligned = config.Count == data.Count;
+        for (var i = 0; aligned && i < config.Count; i++) {
+            aligned = config.ConfigList[i].RowId == data.DataList[i].RowId;
+        }
 
-        for (var i = 0; i < config.Count; i++) {
-            var configTask = config.ConfigList[i];
-            var dataTask = data.DataList[i];
-
-            if (configTask.RowId != dataTask.RowId) throw new Exception($"Task and Data rows are mismatched. Unable to calculate IncompleteCount.\nConfig RowId: {configTask.RowId} Data RowId: {dataTask.RowId}.");
-
-            if (configTask.Enabled) {
-                var isCountableTaskIncomplete = configTask.TargetCount != 0 && dataTask.CurrentCount < configTask.TargetCount;
-                var isNonCountableTaskIncomplete = configTask.TargetCount == 0 && !dataTask.Complete;
-                
-                if (isCountableTaskIncomplete || isNonCountableTaskIncomplete) yield return configTask.Label();
+        Dictionary<uint, LuminaTaskData<TV>>? dataByRow = null;
+        if (!aligned) {
+            dataByRow = new Dictionary<uint, LuminaTaskData<TV>>(data.Count);
+            foreach (var dataTask in data.DataList) {
+                dataByRow.TryAdd(dataTask.RowId, dataTask);
             }
         }
+
+        var incomplete = new List<LuminaTaskConfig<TV>>();
+        for (var i = 0; i < config.Count; i++) {
+            var configTask = config.ConfigList[i];
+            if (!configTask.Enabled) continue;
+
+            var dataTask = dataByRow is null ? data.DataList[i] : dataByRow.GetValueOrDefault(configTask.RowId);
+            if (dataTask is null) {
+                onMissingData?.Invoke(configTask);
+                incomplete.Add(configTask);
+                continue;
+            }
+
+            var isCountableTaskIncomplete = configTask.TargetCount != 0 && dataTask.CurrentCount < configTask.TargetCount;
+            var isNonCountableTaskIncomplete = configTask.TargetCount == 0 && !dataTask.Complete;
+
+            if (isCountableTaskIncomplete || isNonCountableTaskIncomplete) incomplete.Add(configTask);
+        }
+
+        return incomplete;
     }
 }
