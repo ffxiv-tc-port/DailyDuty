@@ -30,7 +30,7 @@ public static class TravelAssist {
 			ImGui.TextColored(statusColor, controller.StatusText);
 		}
 
-		var buttonSize = new Vector2(ImGui.GetContentRegionAvail().X, 23.0f * ImGuiHelpers.GlobalScale);
+		var buttonSize = new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(23.0f));
 
 		// One controller for the whole plugin - a running trip may belong to another module.
 		if (controller.IsRunning) {

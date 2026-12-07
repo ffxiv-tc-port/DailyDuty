@@ -383,7 +383,7 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 				ImGui.TextWrapped(Strings.HuntMarksNoneTracked);
 			}
 
-			ImGuiHelpers.ScaledDummy(5.0f);
+			ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 		}
 
 		base.DrawData();
@@ -403,7 +403,7 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 		using var indent = ImRaii.PushIndent();
 
 		ImGui.TextWrapped(Strings.HuntAssistHelp);
-		ImGuiHelpers.ScaledDummy(5.0f);
+		ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
 		if (controller.StatusText.Length > 0) {
 			var statusColor = controller.IsRunning ? KnownColor.Orange.Vector() : KnownColor.Gray.Vector();
@@ -411,19 +411,19 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 		}
 
 		if (controller.IsRunning) {
-			if (ImGui.Button(Strings.HuntAssistCancel, new Vector2(ImGui.GetContentRegionAvail().X, 23.0f * ImGuiHelpers.GlobalScale))) {
+			if (ImGui.Button(Strings.HuntAssistCancel, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(23.0f)))) {
 				controller.Cancel();
 			}
 		}
 
 		if (SupportsAutoContinue && chain.IsActive) {
 			ImGui.TextColored(KnownColor.Orange.Vector(), chain.Phase is HuntChainPhase.Settling ? Strings.HuntChainSettling : Strings.HuntChainActive);
-			if (ImGui.Button(Strings.HuntChainStop, new Vector2(ImGui.GetContentRegionAvail().X, 23.0f * ImGuiHelpers.GlobalScale))) {
+			if (ImGui.Button(Strings.HuntChainStop, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(23.0f)))) {
 				StopChainByUser();
 			}
 		}
 
-		ImGuiHelpers.ScaledDummy(5.0f);
+		ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
 		// Daily and weekly each draw their own table; one shared id would collide if the window
 		// ever showed both at once.

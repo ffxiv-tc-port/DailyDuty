@@ -75,13 +75,13 @@ public class DutyRouletteConfig : ModuleTaskConfig<ContentRoulette> {
         ConfigChanged |= ImGui.Checkbox(Strings.ColorDutyFinder, ref ColorContentFinder);
         
         if (ColorContentFinder) {
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             ConfigChanged |= ImGuiTweaks.ColorEditWithDefault(Strings.CompleteColor, ref CompleteColor, KnownColor.LimeGreen.Vector());
             ConfigChanged |= ImGuiTweaks.ColorEditWithDefault(Strings.IncompleteColor, ref IncompleteColor, KnownColor.OrangeRed.Vector());
         }
         
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
         
         base.DrawModuleConfig();
     }

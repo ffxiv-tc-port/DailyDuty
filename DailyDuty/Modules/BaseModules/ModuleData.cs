@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using DailyDuty.Classes;
 using DailyDuty.Localization;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
@@ -17,10 +18,10 @@ public abstract class ModuleData {
 	}
     
 	public void DrawDataUi() {
-		ImGuiHelpers.ScaledDummy(10.0f);
+		ImGui.Dummy(UiScale.Px(10.0f, 10.0f));
 		ImGui.TextUnformatted(Strings.ModuleData);
 		ImGui.Separator();
-		ImGuiHelpers.ScaledDummy(5.0f);
+		ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
 		using var _ = ImRaii.PushIndent();
 		DrawModuleData();

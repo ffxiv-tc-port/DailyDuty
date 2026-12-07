@@ -138,7 +138,7 @@ public static class Modules {
             ImGui.TextWrapped(Strings.TasksNoneTracked);
         }
 
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
     }
 
     private static readonly ConcurrentDictionary<string, byte> LoggedMissingDataRows = new();

@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Text.Json.Serialization;
+using DailyDuty.Classes;
 using DailyDuty.CustomNodes;
 using DailyDuty.Localization;
 using Dalamud.Game.Text;
@@ -85,7 +86,7 @@ public abstract class ModuleConfig {
             ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
             ConfigChanged |= ImGuiTweaks.EnumCombo("##ChannelSelect", ref MessageChatChannel);
 
-            ImGuiHelpers.ScaledDummy(3.0f);
+            ImGui.Dummy(UiScale.Px(3.0f, 3.0f));
             ConfigChanged |= ImGui.Checkbox(Strings.EnableCustomStatusMessage, ref UseCustomStatusMessage);
             ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
             ImGui.InputTextWithHint("##CustomStatusMessage", Strings.StatusMessage, ref CustomStatusMessage, 1024);
@@ -93,7 +94,7 @@ public abstract class ModuleConfig {
                 ConfigChanged = true;
             }
 
-            ImGuiHelpers.ScaledDummy(3.0f);
+            ImGui.Dummy(UiScale.Px(3.0f, 3.0f));
             ConfigChanged |= ImGui.Checkbox(Strings.EnableCustomResetMessage, ref UseCustomResetMessage);
             ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
             ImGui.InputTextWithHint("##CustomResetMessage", Strings.ResetMessage, ref CustomResetMessage, 1024);

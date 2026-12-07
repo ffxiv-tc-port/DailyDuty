@@ -22,7 +22,7 @@ public class MaskedCarnivaleConfig : ModuleTaskConfig<Addon> {
 	protected override void DrawModuleConfig() {
 		ConfigChanged |= ImGui.Checkbox(Strings.ClickableLink, ref ClickableLink);
 		
-		ImGuiHelpers.ScaledDummy(5.0f);
+		ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 		
 		base.DrawModuleConfig();
 	}

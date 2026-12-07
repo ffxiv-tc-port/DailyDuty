@@ -92,7 +92,7 @@ public unsafe class MiniCactpot : BaseModules.Modules.Daily<MiniCactpotData, Min
             ImGui.TextColored(statusColor, controller.StatusText);
         }
 
-        var buttonSize = new Vector2(ImGui.GetContentRegionAvail().X, 23.0f * ImGuiHelpers.GlobalScale);
+        var buttonSize = new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(23.0f));
 
         // The trip may well have been started from the hunt module - one controller, one trip.
         if (controller.IsRunning) {

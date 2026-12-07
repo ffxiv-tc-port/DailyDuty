@@ -33,7 +33,7 @@ public class ConfigurationWindow : TabbedSelectionWindow<Module> {
     
     protected override List<Module> Options => System.ModuleController.Modules;
     
-    protected override float SelectionListWidth => 200.0f;
+    protected override float SelectionListWidth => UiScale.PxPreGlobalScale(200.0f);
     
     protected override float SelectionItemHeight => ImGui.GetTextLineHeight() / ImGuiHelpers.GlobalScale;
 
@@ -68,6 +68,11 @@ public class ConfigurationWindow : TabbedSelectionWindow<Module> {
         });
     }
 
+    public override void PreDraw() {
+        SizeConstraints = UiScale.MinWindowSize(1000.0f, 500.0f);
+        base.PreDraw();
+    }
+
     /// <summary>
     /// Opens the window on a specific module. Driven by the chat link payloads, so a reminder
     /// in chat can take the player straight to the module that produced it.
@@ -86,7 +91,7 @@ public class ConfigurationWindow : TabbedSelectionWindow<Module> {
     protected override void DrawListOption(Module option) {
         ImGui.Text(option.ModuleName.GetDescription());
         
-        ImGui.SameLine(ImGui.GetContentRegionAvail().X - 13.0f * ImGuiHelpers.GlobalScale);
+        ImGui.SameLine(ImGui.GetContentRegionAvail().X - UiScale.Px(13.0f));
 
         // 這次沒載起來的模組不去讀 ModuleStatus —— 那個 getter 正是會擲例外的地方。
         if (option.LoadFailed) {
@@ -196,7 +201,7 @@ public class TodoConfigTab : ITabItem {
         using (ImRaii.PushIndent()) {
             configChanged |= ImGui.Checkbox(Strings.Enable, ref System.TodoConfig.Enabled);
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             var enableMoving = listNode.EnableMoving;
             if (ImGui.Checkbox(Strings.AllowMoving, ref enableMoving)) {
@@ -512,7 +517,7 @@ public class TimersConfigTab : ITabItem {
         using (ImRaii.PushIndent()) {
             configChanged |= ImGui.Checkbox(Strings.Enable, ref System.TimersConfig.Enabled);
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             var enableMoving = dailyTimerNode.EnableMoving;
             if (ImGui.Checkbox(Strings.AllowMoving, ref enableMoving)) {
@@ -526,24 +531,24 @@ public class TimersConfigTab : ITabItem {
                 weeklyTimerNode.EnableResizing = enableResizing;
             }
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             configChanged |= ImGui.Checkbox(Strings.DailyTimerEnable, ref System.TimersConfig.EnableDailyTimer);
             configChanged |= ImGui.Checkbox(Strings.WeeklyTimerEnable, ref System.TimersConfig.EnableWeeklyTimer);
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             configChanged |= ImGui.Checkbox(Strings.HideInDuties, ref System.TimersConfig.HideInDuties);
             configChanged |= ImGui.Checkbox(Strings.HideInQuestEvent, ref System.TimersConfig.HideInQuestEvents);
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
             configChanged |= ImGui.Checkbox(Strings.HideSeconds, ref System.TimersConfig.HideTimerSeconds);
 
         }
 
-        ImGuiHelpers.ScaledDummy(10.0f);
+        ImGui.Dummy(UiScale.Px(10.0f, 10.0f));
         ImGui.Separator();
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
         DrawTimersConfig();
 
@@ -569,7 +574,7 @@ public class TimersConfigTab : ITabItem {
 
         using (ImRaii.PushId("Daily")) {
             ImGui.TextUnformatted(Strings.DailyTimer);
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
             DrawTimerConfig(System.TimersController.DailyTimerNode);
         }
     }
@@ -580,7 +585,7 @@ public class TimersConfigTab : ITabItem {
         
         using (ImRaii.PushId("Weekly")) {
             ImGui.TextUnformatted(Strings.WeeklyTimer);
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
             DrawTimerConfig(System.TimersController.WeeklyTimerNode);
         }
     }
@@ -697,14 +702,14 @@ public class CollectableConfigTab : ITabItem {
         using (ImRaii.PushIndent()) {
             configChanged |= ImGui.Checkbox(Strings.Enable, ref System.CollectableConfig.Enabled);
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             // 「哪些副本還有沒拿到的東西」由獨立視窗承擔(刻意不在原生任務列表逐列標示,理由見 CollectableWindow)。
-            if (ImGui.Button(Strings.CollectableOpenWindow, new Vector2(ImGui.GetContentRegionAvail().X, 23.0f * ImGuiHelpers.GlobalScale))) {
+            if (ImGui.Button(Strings.CollectableOpenWindow, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(23.0f)))) {
                 System.WindowManager.OpenOrCreateUnique<CollectableWindow>(WindowFlags.OpenImmediately | WindowFlags.RequireLoggedIn);
             }
 
-            ImGuiHelpers.ScaledDummy(5.0f);
+            ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
             ImGui.TextUnformatted(Strings.CollectableHintTypesLabel);
 

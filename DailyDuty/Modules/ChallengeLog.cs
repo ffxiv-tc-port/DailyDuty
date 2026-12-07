@@ -44,7 +44,7 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
     }
 
     private void DrawEntryTrackingOptions() {
-        if (ImGui.Button(Strings.AddTasks, new Vector2(ImGui.GetContentRegionAvail().X, 24.0f * ImGuiHelpers.GlobalScale))) {
+        if (ImGui.Button(Strings.AddTasks, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(24.0f)))) {
             System.WindowManager.AddWindow(new ContentsNoteSelectionWindow(Service.PluginInterface) {
                 MultiSelectionCallback = selections => {
                     foreach (var selection in selections) {
@@ -64,7 +64,7 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
         var enabledTasks = TaskConfig.ConfigList.Where(entry => entry.Enabled).ToList();
 
         foreach (var task in enabledTasks) {
-            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", ImGuiHelpers.ScaledVector2(24.0f))) {
+            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", UiScale.Px(24.0f, 24.0f))) {
                 task.Enabled = false;
                 ConfigChanged = true;
             }
@@ -94,7 +94,7 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
 
         ImGui.Spacing();
 
-        if (ImGui.Button(Strings.AddWarning, new Vector2(ImGui.GetContentRegionAvail().X, 24.0f * ImGuiHelpers.GlobalScale))) {
+        if (ImGui.Button(Strings.AddWarning, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(24.0f)))) {
             System.WindowManager.AddWindow(new ContentsNoteSelectionWindow(Service.PluginInterface) {
                 MultiSelectionCallback = selections => {
                     foreach (var selection in selections) {
@@ -110,7 +110,7 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
         var enabledWarnings = WarningEntries.Select(warning => (RowId: warning, Name: Service.DataManager.GetExcelSheet<ContentsNote>().GetRowOrDefault(warning)?.Name.ToString() ?? $"?{warning}")).ToList();
         
         foreach (var task in enabledWarnings) {
-            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", ImGuiHelpers.ScaledVector2(24.0f))) {
+            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", UiScale.Px(24.0f, 24.0f))) {
                 WarningEntries.Remove(task.RowId);
                 ConfigChanged = true;
             }

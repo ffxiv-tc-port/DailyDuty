@@ -31,6 +31,11 @@ public class CollectableWindow : Window {
         AdditionalInfoTooltip = Strings.CollectableWindowHelp;
     }
 
+    public override void PreDraw() {
+        SizeConstraints = UiScale.MinWindowSize(520.0f, 460.0f);
+        base.PreDraw();
+    }
+
     protected override void DrawContents() {
         var controller = System.CollectableController;
 
@@ -164,6 +169,6 @@ public class CollectableWindow : Window {
             ImGui.TextUnformatted(item.Name);
         }
 
-        ImGuiHelpers.ScaledDummy(3.0f);
+        ImGui.Dummy(UiScale.Px(3.0f, 3.0f));
     }
 }

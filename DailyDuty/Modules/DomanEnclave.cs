@@ -23,7 +23,7 @@ public class DomanEnclaveData : ModuleData {
             (Strings.BudgetRemaining, RemainingAllowance.ToString()),
         ]);
 
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
         
         if (WeeklyAllowance is 0) {
             ImGui.TextColored(KnownColor.Orange.Vector(), "Visit Doman Enclave to initialize module");
