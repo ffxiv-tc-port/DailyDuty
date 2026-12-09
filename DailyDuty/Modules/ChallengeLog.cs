@@ -9,6 +9,7 @@ using DailyDuty.Modules.BaseModules;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Interface;
+using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.UI;
@@ -88,9 +89,8 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
 
     private void DrawDutyFinderWarnings() {
         ConfigChanged |= ImGui.Checkbox(Strings.EnableDutyFinderWarnings, ref EnableContentFinderWarning);
+        ImGuiComponents.HelpMarker(Strings.DutyFinderWarningHelp);
         if (!EnableContentFinderWarning) return;
-
-        ImGui.TextWrapped(Strings.DutyFinderWarningHelp);
 
         ImGui.Spacing();
 

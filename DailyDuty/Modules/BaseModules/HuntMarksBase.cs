@@ -399,11 +399,13 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 	private void DrawHuntAssist() {
 		var controller = System.HuntAssistController;
 
-		ImGuiTweaks.Header(Strings.HuntAssistSectionTitle);
+		// 同 ImGuiTweaks.Header，只是標題同一行多一個說明圖示（Header 畫完標題就畫分隔線，接不上同一行）。
+		ImGuiHelpers.ScaledDummy(10.0f);
+		ImGui.Text(Strings.HuntAssistSectionTitle);
+		ImGuiComponents.HelpMarker(Strings.HuntAssistHelp);
+		ImGui.Separator();
+		ImGuiHelpers.ScaledDummy(5.0f);
 		using var indent = ImRaii.PushIndent();
-
-		ImGui.TextWrapped(Strings.HuntAssistHelp);
-		ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
 
 		if (controller.StatusText.Length > 0) {
 			var statusColor = controller.IsRunning ? KnownColor.Orange.Vector() : KnownColor.Gray.Vector();
