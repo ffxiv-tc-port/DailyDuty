@@ -17,6 +17,7 @@ using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using KamiLib.Classes;
 using Lumina.Excel.Sheets;
+using TcUiKit;
 
 namespace DailyDuty.Modules.BaseModules;
 
@@ -634,10 +635,9 @@ public abstract unsafe class HuntMarksBase : Modules.SpecialTask<ModuleTaskData<
 		}
 	}
 
-	// 停用區段裡（BeginDisabled 把 Style.Alpha 乘上 DisabledAlpha）打開的說明框會跟著變淡，畫說明時把 Alpha 推回 1。
+	// 停用區段裡打開的說明框要全亮、長說明要依字級換行：TcUi.Tooltip 兩件都做（推 Alpha=1＋換行寬）。
 	private static void SetTooltipInDisabled(string text) {
-		using var tooltipAlpha = ImRaii.PushStyle(ImGuiStyleVar.Alpha, 1.0f);
-		ImGui.SetTooltip(text);
+		TcUi.Tooltip(text);
 	}
 
 	private static void RecordCurrentPosition(uint boardGroupKey) {

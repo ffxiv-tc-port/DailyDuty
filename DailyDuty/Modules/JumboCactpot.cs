@@ -16,6 +16,7 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Dalamud.Bindings.ImGui;
 using KamiLib.Classes;
+using TcUiKit;
 
 namespace DailyDuty.Modules;
 
@@ -117,7 +118,7 @@ public unsafe class JumboCactpot : BaseModules.Modules.Special<JumboCactpotData,
 			controller.GoToLocation(destination, Strings.TravelAssistStatusTeleporting);
 		}
 
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.TravelAssistJumboCactpotTooltip);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.TravelAssistJumboCactpotTooltip);
 	}
 
 	public override void Load() {

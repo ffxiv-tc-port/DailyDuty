@@ -4,6 +4,7 @@ using DailyDuty.Localization;
 using DailyDuty.Modules.BaseModules;
 using Dalamud.Bindings.ImGui;
 using Lumina.Excel.Sheets;
+using TcUiKit;
 
 namespace DailyDuty.Modules;
 
@@ -25,6 +26,6 @@ public class HuntMarksDaily : HuntMarksBase {
 		var config = System.HuntAssistConfig;
 
 		if (ImGui.Checkbox(Strings.HuntAutoAcceptToggle, ref config.AutoAcceptBill)) config.Save();
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAutoAcceptToggleHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntAutoAcceptToggleHelp);
 	}
 }

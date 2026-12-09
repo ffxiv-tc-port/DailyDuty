@@ -13,6 +13,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using KamiLib.Classes;
+using TcUiKit;
 
 namespace DailyDuty.Modules;
 
@@ -110,7 +111,7 @@ public unsafe class MiniCactpot : BaseModules.Modules.Daily<MiniCactpotData, Min
             controller.GoToLocation(destination, Strings.TravelAssistStatusTeleporting);
         }
 
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.TravelAssistMiniCactpotTooltip);
+        if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.TravelAssistMiniCactpotTooltip);
     }
 
     protected override StatusMessage GetStatusMessage() => new LinkedStatusMessage {

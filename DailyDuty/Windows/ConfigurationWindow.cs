@@ -17,6 +17,7 @@ using KamiLib.Configuration;
 using KamiLib.Extensions;
 using KamiLib.Window;
 using KamiToolKit.Classes;
+using TcUiKit;
 
 namespace DailyDuty.Windows;
 
@@ -100,7 +101,7 @@ public class ConfigurationWindow : TabbedSelectionWindow<Module> {
             }
 
             if (ImGui.IsItemHovered()) {
-                ImGui.SetTooltip(Strings.ModuleLoadFailed);
+                TcUi.Tooltip(Strings.ModuleLoadFailed);
             }
 
             return;

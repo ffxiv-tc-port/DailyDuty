@@ -7,6 +7,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using KamiLib.Classes;
+using TcUiKit;
 
 namespace DailyDuty.Classes.HuntAssist;
 
@@ -48,7 +49,7 @@ public static class TravelAssist {
 			controller.GoToLocation(destination, Strings.TravelAssistStatusTeleporting);
 		}
 
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(tooltipText);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(tooltipText);
 	}
 
 	/// <summary>按下「帶我去」，給沒有按鈕的呼叫端（狀態 IPC）用。只能從遊戲主執行緒呼叫。</summary>

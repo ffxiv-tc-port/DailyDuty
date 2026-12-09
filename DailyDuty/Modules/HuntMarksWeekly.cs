@@ -8,6 +8,7 @@ using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using KamiLib.Classes;
 using Lumina.Excel.Sheets;
+using TcUiKit;
 
 namespace DailyDuty.Modules;
 
@@ -37,15 +38,15 @@ public class HuntMarksWeekly : HuntMarksBase {
 		using var indent = ImRaii.PushIndent();
 
 		configChanged |= ImGui.Checkbox(Strings.HuntChainToggle, ref config.AutoContinueNextBill);
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntChainToggleHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntChainToggleHelp);
 
 		configChanged |= ImGui.Checkbox(Strings.HuntAutoAcceptToggle, ref config.AutoAcceptBill);
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAutoAcceptToggleHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntAutoAcceptToggleHelp);
 
 		configChanged |= ImGui.Checkbox(Strings.HuntAssistUseFlying, ref config.UseFlying);
 
 		configChanged |= ImGui.Checkbox(Strings.HuntAssistYieldToInput, ref config.YieldToManualInput);
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAssistYieldToInputHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntAssistYieldToInputHelp);
 
 		ImGui.TextUnformatted(Strings.HuntAssistDetectionRadius);
 		ImGuiComponents.HelpMarker(Strings.HuntAssistDetectionRadiusHelp);
@@ -71,13 +72,13 @@ public class HuntMarksWeekly : HuntMarksBase {
 		if (ImGui.IsItemDeactivatedAfterEdit()) configChanged = true;
 
 		configChanged |= ImGui.Checkbox(Strings.HuntAssistPatrolAfterZone, ref config.PatrolAfterZoneTeleport);
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAssistPatrolAfterZoneHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntAssistPatrolAfterZoneHelp);
 
 		configChanged |= ImGui.Checkbox(Strings.HuntAssistApproachTarget, ref config.ApproachFoundTarget);
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAssistApproachTargetHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntAssistApproachTargetHelp);
 
 		configChanged |= ImGui.Checkbox(Strings.HuntAutoEngageToggle, ref config.AutoEngageTarget);
-		if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.HuntAutoEngageToggleHelp);
+		if (ImGui.IsItemHovered()) TcUi.Tooltip(Strings.HuntAutoEngageToggleHelp);
 
 		ImGui.TextUnformatted(Strings.HuntAssistApproachDistance);
 		ImGuiComponents.HelpMarker(Strings.HuntAssistApproachDistanceHelp);

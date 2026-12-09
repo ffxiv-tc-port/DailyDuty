@@ -12,6 +12,7 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using KamiLib.Classes;
 using KamiLib.Window;
+using TcUiKit;
 
 namespace DailyDuty.Windows;
 
@@ -75,7 +76,7 @@ public class CollectableWindow : Window {
         ImGui.TextColored(KnownColor.Gray.Vector(), summaryText);
 
         if (ImGui.IsItemHovered()) {
-            ImGui.SetTooltip(Strings.CollectableWindowSummaryTooltip);
+            TcUi.Tooltip(Strings.CollectableWindowSummaryTooltip);
         }
 
         DrawCacheStatus(controller);
@@ -109,7 +110,7 @@ public class CollectableWindow : Window {
         }
 
         if (ImGui.IsItemHovered()) {
-            ImGui.SetTooltip(Strings.CollectableWindowRefreshTooltip);
+            TcUi.Tooltip(Strings.CollectableWindowRefreshTooltip);
         }
 
         if (controller.SummaryCacheTimestamp is { } stamp) {
