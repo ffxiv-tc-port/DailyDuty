@@ -86,6 +86,9 @@ internal sealed class EngageMachine {
 	/// <summary>請求後一直在詠唱（戰鬥插件的第一招還在讀）最多等到這裡。</summary>
 	public const long CombatPluginCastingMilliseconds = 8_000;
 
+	/// <summary>請求後的詠唱結束到戰鬥狀態成立有延遲（招式生效要等伺服器），這段時間不判射程、不判逾時。</summary>
+	public const long CombatPluginCastSettleMilliseconds = 2_000;
+
 	public const long DismountPressIntervalMilliseconds = 1_500;
 	public const long DismountTimeoutMilliseconds = 6_000;
 
@@ -99,6 +102,7 @@ internal sealed class EngageMachine {
 	private long actedAt;
 	private long requestedAt;
 	private bool waitForCombatPlugin;
+	private long lastCastSeenAt;
 	private long dismountStartedAt;
 	private long dismountPressedAt;
 	private long closeInStartedAt;
@@ -112,6 +116,12 @@ internal sealed class EngageMachine {
 
 	/// <summary>已選取目標並請戰鬥插件開打（之後若改開自動攻擊，<see cref="Acted"/> 也會成立）。</summary>
 	public bool Requested { get; private set; }
+
+	/// <summary>請求後看過自己在詠唱（只算詠唱上限內的）：戰鬥插件已經在出招。</summary>
+	public bool CastSeenSinceRequest { get; private set; }
+
+	/// <summary>從請求到最近一次判斷經過的毫秒；沒請求過＝0。</summary>
+	public long SinceRequestMilliseconds { get; private set; }
 
 	/// <summary>正在等下坐騎；期間不重判射程與可選取（降落中會變）。</summary>
 	public bool Dismounting { get; private set; }
@@ -145,6 +155,8 @@ internal sealed class EngageMachine {
 		Active = true;
 		Acted = false;
 		Requested = false;
+		CastSeenSinceRequest = false;
+		SinceRequestMilliseconds = 0;
 		Dismounting = false;
 		DismountPresses = 0;
 		JustDismounted = false;
@@ -164,6 +176,7 @@ internal sealed class EngageMachine {
 		JustClosedIn = false;
 		if (!Active) return EngageAction.None;
 
+		if (Requested) SinceRequestMilliseconds = f.Now - requestedAt;
 		if (f.Target is EngageTargetState.Missing) return HandBack(EngageStop.TargetLost, out stop);
 		if (f.Target is EngageTargetState.Defeated) return HandBack(EngageStop.TargetDefeated, out stop);
 
@@ -181,8 +194,14 @@ internal sealed class EngageMachine {
 		}
 
 		if (Requested) {
-			var waited = f.Now - requestedAt;
+			var waited = SinceRequestMilliseconds;
+			if (f.Casting && waited <= CombatPluginCastingMilliseconds) {
+				CastSeenSinceRequest = true;
+				lastCastSeenAt = f.Now;
+			}
+
 			if (waited <= CombatPluginHandoffMilliseconds || f.Casting && waited <= CombatPluginCastingMilliseconds) return EngageAction.None;
+			if (!f.Casting && CastSeenSinceRequest && f.Now - lastCastSeenAt <= CombatPluginCastSettleMilliseconds) return EngageAction.None;
 		}
 
 		if (Dismounting) {

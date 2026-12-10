@@ -283,6 +283,12 @@ public sealed class HuntAssistController {
 	/// <summary>開始開打時 WrathCombo 的狀態（log 與交還說明用）；null＝可接手，會先請它開打。</summary>
 	private string? engageNoWrathReason;
 
+	/// <summary>開打交還後短時間內盯一下有沒有進戰鬥（戰鬥插件晚一步接手）；只記 log、不改結果。</summary>
+	private readonly record struct LateCombatWatch(ulong ObjectId, string Name, long HandedBackAt, uint Territory);
+
+	private const long LateCombatWindowMilliseconds = 5_000;
+	private LateCombatWatch? lateCombatWatch;
+
 	/// <summary>
 	/// Starts the trip to a hunt board. Returns false (and says why via
 	/// <see cref="StatusText"/>) when it could not start.
@@ -654,6 +660,7 @@ public sealed class HuntAssistController {
 
 	/// <summary>Ticked from the framework update. Cheap no-op when nothing is running.</summary>
 	public void Update() {
+		if (lateCombatWatch is not null) WatchLateCombat();
 		if (!IsRunning) return;
 
 		if (!Service.ClientState.IsLoggedIn) {
@@ -1901,6 +1908,7 @@ public sealed class HuntAssistController {
 		engageTerritory = Service.ClientState.TerritoryType;
 		engageMoveIssued = false;
 		engageLegLogged = 0;
+		lateCombatWatch = null;
 		engageMachine.Begin(Environment.TickCount64, engageNoWrathReason is null);
 		var plan = engageNoWrathReason is null
 			? $"先下坐騎、不在射程內先走近，再選取它並請 WrathCombo 開打，{EngageMachine.CombatPluginHandoffMilliseconds / 1000} 秒內沒進戰鬥才改開自動攻擊"
@@ -2010,13 +2018,13 @@ public sealed class HuntAssistController {
 					return;
 				}
 
-				LogLeg("選取目標並開自動攻擊", (engageMachine.Requested ? $"WrathCombo 請求後 {EngageMachine.CombatPluginHandoffMilliseconds / 1000} 秒內沒進戰鬥，改開自動攻擊；" : $"{engageNoWrathReason}；") +
+				LogLeg("選取目標並開自動攻擊", (engageMachine.Requested ? $"WrathCombo 請求後 {engageMachine.SinceRequestMilliseconds / 1000.0:F1} 秒沒進戰鬥（期間{(engageMachine.CastSeenSinceRequest ? "有" : "沒有")}詠唱），改開自動攻擊；" : $"{engageNoWrathReason}；") +
 				                         $"{targetInfo.Name} 離 {distance:F1} 米（目標比自己高 {heightDiff:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}", player.Position);
 				return;
 
 			case EngageAction.Done:
 				var how = engageMachine.Acted ? "自動攻擊開打，之後交給戰鬥插件"
-					: engageMachine.Requested ? "請 WrathCombo 開打後進入戰鬥，之後交給戰鬥插件"
+					: engageMachine.Requested ? $"請 WrathCombo 開打後 {engageMachine.SinceRequestMilliseconds / 1000.0:F1} 秒進入戰鬥（期間{(engageMachine.CastSeenSinceRequest ? "有" : "沒有")}詠唱），之後交給戰鬥插件"
 					: "出手前就已在戰鬥中（使用者或別的插件開的），不另外出手";
 				LogLeg("已進入戰鬥", how, player.Position);
 				var done = engageMachine.Acted ? Strings.HuntEngageStarted
@@ -2049,7 +2057,9 @@ public sealed class HuntAssistController {
 					return;
 				}
 
-				var wrath = engageMachine.Requested ? "已請 WrathCombo 開打、它沒有接手" : engageNoWrathReason ?? "還沒請 WrathCombo 開打";
+				var wrath = engageMachine.Requested
+					? $"已請 WrathCombo 開打 {engageMachine.SinceRequestMilliseconds / 1000.0:F1} 秒、期間{(engageMachine.CastSeenSinceRequest ? "有" : "沒有")}詠唱，還沒進戰鬥"
+					: engageNoWrathReason ?? "還沒請 WrathCombo 開打";
 				HandBackEngage(targetInfo, reason, $"{stop}；{wrath}；離目標 {distance:F1} 米（目標碰撞半徑 {hitbox:F1} 米、比自己高 {heightDiff:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}，" +
 				                                   $"走近 {engageMachine.CloseInLegs} 段，{(HuntFlight.IsMounted ? "騎乘中" : "沒有騎乘")}，自動攻擊{(frame.AutoAttacking ? "開著" : "沒開")}，{(otherTarget ? "選著別的目標" : "沒有選別的目標")}", player.Position);
 				return;
@@ -2063,8 +2073,27 @@ public sealed class HuntAssistController {
 			: string.Format(Strings.HuntEngageReasonNoWrath, reason);
 
 	private void HandBackEngage(HuntTargetInfo targetInfo, string reason, string detail, Vector3 playerPosition) {
+		var watch = new LateCombatWatch(approachObjectId, targetInfo.Name, Environment.TickCount64, engageTerritory);
 		LogLeg("自動開打交還", detail, playerPosition);
 		Finish(string.Format(Strings.HuntEngageHandBack, targetInfo.Name, reason));
+		lateCombatWatch = watch;
+	}
+
+	private void WatchLateCombat() {
+		if (lateCombatWatch is not { } watch) return;
+
+		var elapsed = Environment.TickCount64 - watch.HandedBackAt;
+		if (elapsed > LateCombatWindowMilliseconds || Service.ClientState.TerritoryType != watch.Territory) {
+			lateCombatWatch = null;
+			return;
+		}
+
+		if (!Service.Condition[ConditionFlag.InCombat]) return;
+
+		lateCombatWatch = null;
+		var onMark = Service.TargetManager.Target?.GameObjectId == watch.ObjectId;
+		LogLeg("交還後進入戰鬥", $"{watch.Name}（物件 {watch.ObjectId:X}）交還後 {elapsed / 1000.0:F1} 秒進入戰鬥，" +
+		                       (onMark ? "選著的就是這隻：戰鬥插件晚一步接手，這次其實開打成功" : "但選著的不是這隻"));
 	}
 
 	/// <summary>框架執行緒限定；回傳的物件只在這一幀用。BaseId 也比，防 id 被別的物件沿用。</summary>
