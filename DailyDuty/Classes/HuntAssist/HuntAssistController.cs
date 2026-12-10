@@ -1929,7 +1929,7 @@ public sealed class HuntAssistController {
 		var otherTarget = current is not null && current.GameObjectId != approachObjectId;
 		uint? rangeCode = null;
 		if (!engageMachine.Acted && state is EngageTargetState.Present && targetable) rangeCode = HuntGameUi.AutoAttackRangeCode(player, mark!);
-		bool? inRange = rangeCode is null ? null : rangeCode is 0;
+		var inRange = EngageRangeCode.InRange(rangeCode);
 
 		var mounted = HuntFlight.IsMounted;
 		var moveIdle = !engageMoveIssued || !(Navmesh.PathfindInProgress || Navmesh.IsPathRunning);
@@ -1938,6 +1938,7 @@ public sealed class HuntAssistController {
 			player.IsCasting, mounted, mounted && HuntGameUi.CanDismount(), moveIdle, drifted, inputYield.IsYielding);
 		var distance = mark is null ? 0.0f : Vector3.Distance(player.Position, mark.Position);
 		var hitbox = mark?.HitboxRadius ?? 0.0f;
+		var heightDiff = mark is null ? 0.0f : mark.Position.Y - player.Position.Y;
 
 		var action = engageMachine.Observe(frame, out var stop);
 		if (engageMoveIssued && !engageMachine.ClosingIn) {
@@ -1999,7 +2000,7 @@ public sealed class HuntAssistController {
 			case EngageAction.Request:
 				Service.TargetManager.Target = mark;
 				EngageRequest.Set(approachObjectId, now);
-				LogLeg("選取目標並請 WrathCombo 開打", $"{targetInfo.Name}（物件 {approachObjectId:X}）離 {distance:F1} 米，{(HuntFlight.IsMounted ? "騎乘中（WrathCombo 騎乘時不出招）" : "沒有騎乘")}；請求 {EngageRequestSlot.LifetimeMilliseconds / 1000} 秒後失效", player.Position);
+				LogLeg("選取目標並請 WrathCombo 開打", $"{targetInfo.Name}（物件 {approachObjectId:X}）離 {distance:F1} 米（目標比自己高 {heightDiff:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}，{(HuntFlight.IsMounted ? "騎乘中（WrathCombo 騎乘時不出招）" : "沒有騎乘")}；請求 {EngageRequestSlot.LifetimeMilliseconds / 1000} 秒後失效", player.Position);
 				return;
 
 			case EngageAction.Engage:
@@ -2010,7 +2011,7 @@ public sealed class HuntAssistController {
 				}
 
 				LogLeg("選取目標並開自動攻擊", (engageMachine.Requested ? $"WrathCombo 請求後 {EngageMachine.CombatPluginHandoffMilliseconds / 1000} 秒內沒進戰鬥，改開自動攻擊；" : $"{engageNoWrathReason}；") +
-				                         $"{targetInfo.Name} 離 {distance:F1} 米", player.Position);
+				                         $"{targetInfo.Name} 離 {distance:F1} 米（目標比自己高 {heightDiff:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}", player.Position);
 				return;
 
 			case EngageAction.Done:
@@ -2049,7 +2050,7 @@ public sealed class HuntAssistController {
 				}
 
 				var wrath = engageMachine.Requested ? "已請 WrathCombo 開打、它沒有接手" : engageNoWrathReason ?? "還沒請 WrathCombo 開打";
-				HandBackEngage(targetInfo, reason, $"{stop}；{wrath}；離目標 {distance:F1} 米（目標碰撞半徑 {hitbox:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}，" +
+				HandBackEngage(targetInfo, reason, $"{stop}；{wrath}；離目標 {distance:F1} 米（目標碰撞半徑 {hitbox:F1} 米、比自己高 {heightDiff:F1} 米），自動攻擊判定{HuntGameUi.DescribeRangeCode(rangeCode)}，" +
 				                                   $"走近 {engageMachine.CloseInLegs} 段，{(HuntFlight.IsMounted ? "騎乘中" : "沒有騎乘")}，自動攻擊{(frame.AutoAttacking ? "開著" : "沒開")}，{(otherTarget ? "選著別的目標" : "沒有選別的目標")}", player.Position);
 				return;
 		}

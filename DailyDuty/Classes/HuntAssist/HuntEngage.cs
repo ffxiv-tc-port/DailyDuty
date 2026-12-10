@@ -57,6 +57,19 @@ internal readonly record struct EngageFrame(
 	bool Yielding = false);
 
 /// <summary>
+/// 遊戲射程與視線判定（<c>ActionManager.GetActionInRangeOrLoS</c>）的回傳碼：0＝可以，其餘是 LogMessage 列號。
+/// 判定順序是距離（水平與高度差都算，566）→ 面向（只看水平方向，565）→ 視線（562），所以 565 表示距離已經夠了。
+/// </summary>
+internal static class EngageRangeCode {
+	public const uint LineOfSight = 562;
+	public const uint FacingArc = 565;
+	public const uint OutOfRange = 566;
+
+	/// <summary>距離夠不夠：沒面向目標（565）算夠，走近解決不了、出招時遊戲會轉向。null＝問不到。</summary>
+	public static bool? InRange(uint? code) => code is null ? null : code is 0 or FacingArc;
+}
+
+/// <summary>
 /// 接近完成後的開打判斷。只出手一次；已在戰鬥中（不論誰開的）就收手交給戰鬥插件。
 /// 有戰鬥插件可接手時先 <see cref="EngageAction.Request"/>（選取並發出開打請求），等不到戰鬥才改開自動攻擊；
 /// 使用者選了別的目標、目標不可選取都不出手；自動攻擊沒開起來或沒進戰鬥就交還。只依賴 System，離線探針直接編譯。
