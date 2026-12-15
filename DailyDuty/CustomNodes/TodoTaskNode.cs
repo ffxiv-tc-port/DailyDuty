@@ -1,6 +1,7 @@
 ﻿using DailyDuty.Classes;
 using DailyDuty.Modules.BaseModules;
 using Dalamud.Game.Addon.Events;
+using Dalamud.Game.Addon.Events.EventDataTypes;
 using Dalamud.Utility;
 using KamiToolKit.Nodes;
 
@@ -27,6 +28,6 @@ public class TodoTaskNode : TextNode {
 		EnableEventFlags = IsVisible && (isTooltipValid || Module.HasClickableLink);
 	}
 
-	private void OnClick(AddonEventData data)
+	internal void OnClick(AddonEventData data)
 		=> PayloadController.GetDelegateForPayload(Module.ClickableLinkPayloadId).Invoke(0, null!);
 }

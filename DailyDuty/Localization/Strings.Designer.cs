@@ -312,15 +312,6 @@ namespace DailyDuty.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Completing this instance will reward you with a stamp.
-        /// </summary>
-        internal static string CompletionAvailable {
-            get {
-                return ResourceManager.GetString("CompletionAvailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Completion Mode.
         /// </summary>
         internal static string CompletionMode {
@@ -1347,24 +1338,6 @@ namespace DailyDuty.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This instance is available for a stamp if you re-roll it.
-        /// </summary>
-        internal static string RerollNotice {
-            get {
-                return ResourceManager.GetString("RerollNotice", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You have {0} re-rolls available.
-        /// </summary>
-        internal static string RerollsAvailable {
-            get {
-                return ResourceManager.GetString("RerollsAvailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Reset Message.
         /// </summary>
         internal static string ResetMessage {
@@ -1406,6 +1379,33 @@ namespace DailyDuty.Localization {
         internal static string SendMessageOnReset {
             get {
                 return ResourceManager.GetString("SendMessageOnReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows Notification on Reset.
+        /// </summary>
+        internal static string TrayNotificationOnReset {
+            get {
+                return ResourceManager.GetString("TrayNotificationOnReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Raises a Windows tray notification and flashes the taskbar icon when this module resets, but only while the game window is in the background. Modules that reset at the same time are combined into a single notification. The tray notification is provided by the NotificationMaster plugin; without it only the taskbar icon flashes..
+        /// </summary>
+        internal static string TrayNotificationOnResetHelp {
+            get {
+                return ResourceManager.GetString("TrayNotificationOnResetHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset: {0}.
+        /// </summary>
+        internal static string TrayNotificationResetBody {
+            get {
+                return ResourceManager.GetString("TrayNotificationResetBody", resourceCulture);
             }
         }
         
@@ -1501,15 +1501,6 @@ namespace DailyDuty.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Warns when you are near the second chance limit and can shuffle your stickers.
-        /// </summary>
-        internal static string ShuffleAvailableNoticeHelp {
-            get {
-                return ResourceManager.GetString("ShuffleAvailableNoticeHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to One Allowance Used.
         /// </summary>
         internal static string Single {
@@ -1546,24 +1537,6 @@ namespace DailyDuty.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A stamp is already available for this instance.
-        /// </summary>
-        internal static string StampAlreadyAvailable {
-            get {
-                return ResourceManager.GetString("StampAlreadyAvailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You can claim a stamp for this duty!.
-        /// </summary>
-        internal static string StampClaimable {
-            get {
-                return ResourceManager.GetString("StampClaimable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Status Message.
         /// </summary>
         internal static string StatusMessage {
@@ -1596,15 +1569,6 @@ namespace DailyDuty.Localization {
         internal static string StickerAvailableNotice {
             get {
                 return ResourceManager.GetString("StickerAvailableNotice", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to When changing zones, warn if there are stickers available to claim.
-        /// </summary>
-        internal static string StickerAvailableNoticeHelp {
-            get {
-                return ResourceManager.GetString("StickerAvailableNoticeHelp", resourceCulture);
             }
         }
         
@@ -1897,6 +1861,15 @@ namespace DailyDuty.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This module failed to load. Its settings and status are unavailable until you relog or reload the plugin..
+        /// </summary>
+        internal static string ModuleLoadFailed {
+            get {
+                return ResourceManager.GetString("ModuleLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unclaimed Book Warning.
         /// </summary>
         internal static string UnclaimedBookWarning {
@@ -1996,11 +1969,2172 @@ namespace DailyDuty.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Notifications can be clicked on to open the Wondrous Tails Book or teleport to Idlyshire.
+        ///   Looks up a localized string similar to No additional options for this module.
         /// </summary>
-        internal static string WondrousTailsClickableLink {
+        internal static string NoAdditionalOptions {
             get {
-                return ResourceManager.GetString("WondrousTailsClickableLink", resourceCulture);
+                return ResourceManager.GetString("NoAdditionalOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Module.
+        /// </summary>
+        internal static string Module {
+            get {
+                return ResourceManager.GetString("Module", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notifications.
+        /// </summary>
+        internal static string Notifications {
+            get {
+                return ResourceManager.GetString("Notifications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Todo.
+        /// </summary>
+        internal static string Todo {
+            get {
+                return ResourceManager.GetString("Todo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Style Configuration.
+        /// </summary>
+        internal static string StyleConfiguration {
+            get {
+                return ResourceManager.GetString("StyleConfiguration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Advanced Mode.
+        /// </summary>
+        internal static string AdvancedMode {
+            get {
+                return ResourceManager.GetString("AdvancedMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Simple Mode.
+        /// </summary>
+        internal static string SimpleMode {
+            get {
+                return ResourceManager.GetString("SimpleMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Label.
+        /// </summary>
+        internal static string Label {
+            get {
+                return ResourceManager.GetString("Label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Modules.
+        /// </summary>
+        internal static string Modules {
+            get {
+                return ResourceManager.GetString("Modules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Configuration Manager.
+        /// </summary>
+        internal static string OpenConfigurationManager {
+            get {
+                return ResourceManager.GetString("OpenConfigurationManager", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Todo List.
+        /// </summary>
+        internal static string TodoList {
+            get {
+                return ResourceManager.GetString("TodoList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Todo List Config.
+        /// </summary>
+        internal static string TodoListConfig {
+            get {
+                return ResourceManager.GetString("TodoListConfig", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow Moving.
+        /// </summary>
+        internal static string AllowMoving {
+            get {
+                return ResourceManager.GetString("AllowMoving", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow Resizing.
+        /// </summary>
+        internal static string AllowResizing {
+            get {
+                return ResourceManager.GetString("AllowResizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Functional Options.
+        /// </summary>
+        internal static string FunctionalOptions {
+            get {
+                return ResourceManager.GetString("FunctionalOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Todo List Style.
+        /// </summary>
+        internal static string TodoListStyle {
+            get {
+                return ResourceManager.GetString("TodoListStyle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daily Tasks.
+        /// </summary>
+        internal static string DailyTasks {
+            get {
+                return ResourceManager.GetString("DailyTasks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weekly Tasks.
+        /// </summary>
+        internal static string WeeklyTasks {
+            get {
+                return ResourceManager.GetString("WeeklyTasks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Special Tasks.
+        /// </summary>
+        internal static string SpecialTasks {
+            get {
+                return ResourceManager.GetString("SpecialTasks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Size.
+        /// </summary>
+        internal static string Size {
+            get {
+                return ResourceManager.GetString("Size", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to List Orientation.
+        /// </summary>
+        internal static string ListOrientation {
+            get {
+                return ResourceManager.GetString("ListOrientation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anchor Corner.
+        /// </summary>
+        internal static string AnchorCorner {
+            get {
+                return ResourceManager.GetString("AnchorCorner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Category Vertical Spacing.
+        /// </summary>
+        internal static string CategoryVerticalSpacing {
+            get {
+                return ResourceManager.GetString("CategoryVerticalSpacing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Category Horizontal Spacing.
+        /// </summary>
+        internal static string CategoryHorizontalSpacing {
+            get {
+                return ResourceManager.GetString("CategoryHorizontalSpacing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Background.
+        /// </summary>
+        internal static string ShowBackground {
+            get {
+                return ResourceManager.GetString("ShowBackground", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Border.
+        /// </summary>
+        internal static string ShowBorder {
+            get {
+                return ResourceManager.GetString("ShowBorder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Alignment.
+        /// </summary>
+        internal static string Alignment {
+            get {
+                return ResourceManager.GetString("Alignment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Header.
+        /// </summary>
+        internal static string ShowHeader {
+            get {
+                return ResourceManager.GetString("ShowHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timers.
+        /// </summary>
+        internal static string Timers {
+            get {
+                return ResourceManager.GetString("Timers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timers Config.
+        /// </summary>
+        internal static string TimersConfig {
+            get {
+                return ResourceManager.GetString("TimersConfig", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daily Timer Enable.
+        /// </summary>
+        internal static string DailyTimerEnable {
+            get {
+                return ResourceManager.GetString("DailyTimerEnable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weekly Timer Enable.
+        /// </summary>
+        internal static string WeeklyTimerEnable {
+            get {
+                return ResourceManager.GetString("WeeklyTimerEnable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide Seconds.
+        /// </summary>
+        internal static string HideSeconds {
+            get {
+                return ResourceManager.GetString("HideSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Daily Timer.
+        /// </summary>
+        internal static string DailyTimer {
+            get {
+                return ResourceManager.GetString("DailyTimer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weekly Timer.
+        /// </summary>
+        internal static string WeeklyTimer {
+            get {
+                return ResourceManager.GetString("WeeklyTimer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bar Color.
+        /// </summary>
+        internal static string BarColor {
+            get {
+                return ResourceManager.GetString("BarColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Label Color.
+        /// </summary>
+        internal static string LabelColor {
+            get {
+                return ResourceManager.GetString("LabelColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timer Color.
+        /// </summary>
+        internal static string TimerColor {
+            get {
+                return ResourceManager.GetString("TimerColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Label.
+        /// </summary>
+        internal static string ShowLabel {
+            get {
+                return ResourceManager.GetString("ShowLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Timer.
+        /// </summary>
+        internal static string ShowTimer {
+            get {
+                return ResourceManager.GetString("ShowTimer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry Tracking.
+        /// </summary>
+        internal static string EntryTracking {
+            get {
+                return ResourceManager.GetString("EntryTracking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Duty Finder Warning.
+        /// </summary>
+        internal static string DutyFinderWarning {
+            get {
+                return ResourceManager.GetString("DutyFinderWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Tasks.
+        /// </summary>
+        internal static string AddTasks {
+            get {
+                return ResourceManager.GetString("AddTasks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No tasks are currently tracked.
+        /// </summary>
+        internal static string NoTasksTracked {
+            get {
+                return ResourceManager.GetString("NoTasksTracked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear All.
+        /// </summary>
+        internal static string ClearAll {
+            get {
+                return ResourceManager.GetString("ClearAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enable Duty Finder Warnings.
+        /// </summary>
+        internal static string EnableDutyFinderWarnings {
+            get {
+                return ResourceManager.GetString("EnableDutyFinderWarnings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Post a warning to chat upon opening duty finder when any of the following challenges are incomplete.
+        /// </summary>
+        internal static string DutyFinderWarningHelp {
+            get {
+                return ResourceManager.GetString("DutyFinderWarningHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add Warning.
+        /// </summary>
+        internal static string AddWarning {
+            get {
+                return ResourceManager.GetString("AddWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No warnings are currently active.
+        /// </summary>
+        internal static string NoWarningsActive {
+            get {
+                return ResourceManager.GetString("NoWarningsActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is still incomplete!.
+        /// </summary>
+        internal static string TaskStillIncomplete {
+            get {
+                return ResourceManager.GetString("TaskStillIncomplete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show 'Open DailyDuty' button.
+        /// </summary>
+        internal static string ShowOpenDailyDutyButton {
+            get {
+                return ResourceManager.GetString("ShowOpenDailyDutyButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Daily Reset Timer in Duty Finder.
+        /// </summary>
+        internal static string ShowDailyResetTimerInDutyFinder {
+            get {
+                return ResourceManager.GetString("ShowDailyResetTimerInDutyFinder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color Duty Finder.
+        /// </summary>
+        internal static string ColorDutyFinder {
+            get {
+                return ResourceManager.GetString("ColorDutyFinder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open DailyDuty.
+        /// </summary>
+        internal static string OpenDailyDuty {
+            get {
+                return ResourceManager.GetString("OpenDailyDuty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Feature from DailyDuty Plugin.
+        /// </summary>
+        internal static string DailyDutyFeatureTooltip {
+            get {
+                return ResourceManager.GetString("DailyDutyFeatureTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [DailyDuty] Time until next daily reset.
+        /// </summary>
+        internal static string DailyResetTimerTooltip {
+            get {
+                return ResourceManager.GetString("DailyResetTimerTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Incomplete Task.
+        /// </summary>
+        internal static string IncompleteTask {
+            get {
+                return ResourceManager.GetString("IncompleteTask", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Complete Task.
+        /// </summary>
+        internal static string CompleteTask {
+            get {
+                return ResourceManager.GetString("CompleteTask", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Overlay from DailyDuty plugin.
+        /// </summary>
+        internal static string DailyDutyOverlayTooltip {
+            get {
+                return ResourceManager.GetString("DailyDutyOverlayTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Progress Bar.
+        /// </summary>
+        internal static string ProgressBar {
+            get {
+                return ResourceManager.GetString("ProgressBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Module Name.
+        /// </summary>
+        internal static string ModuleName {
+            get {
+                return ResourceManager.GetString("ModuleName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tooltip.
+        /// </summary>
+        internal static string Tooltip {
+            get {
+                return ResourceManager.GetString("Tooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Header Text Node.
+        /// </summary>
+        internal static string HeaderTextNode {
+            get {
+                return ResourceManager.GetString("HeaderTextNode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to List Node.
+        /// </summary>
+        internal static string ListNode {
+            get {
+                return ResourceManager.GetString("ListNode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Collectable Hints.
+        /// </summary>
+        internal static string CollectableHints {
+            get {
+                return ResourceManager.GetString("CollectableHints", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Collectable Hints.
+        /// </summary>
+        internal static string CollectableHintsConfig {
+            get {
+                return ResourceManager.GetString("CollectableHintsConfig", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Types:.
+        /// </summary>
+        internal static string CollectableHintTypesLabel {
+            get {
+                return ResourceManager.GetString("CollectableHintTypesLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Uncollected Items:.
+        /// </summary>
+        internal static string CollectableHintHeader {
+            get {
+                return ResourceManager.GetString("CollectableHintHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Collectables from this duty you haven't obtained yet (DailyDuty).
+        /// </summary>
+        internal static string CollectableHintTooltip {
+            get {
+                return ResourceManager.GetString("CollectableHintTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Collectables from this duty:.
+        /// </summary>
+        internal static string CollectableHintAllHeader {
+            get {
+                return ResourceManager.GetString("CollectableHintAllHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to (all obtained).
+        /// </summary>
+        internal static string CollectableHintAllObtained {
+            get {
+                return ResourceManager.GetString("CollectableHintAllObtained", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to ({0} undetermined).
+        /// </summary>
+        internal static string CollectableHintUnknownOnly {
+            get {
+                return ResourceManager.GetString("CollectableHintUnknownOnly", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Missing.
+        /// </summary>
+        internal static string CollectableStateMissing {
+            get {
+                return ResourceManager.GetString("CollectableStateMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Obtained.
+        /// </summary>
+        internal static string CollectableStateAcquired {
+            get {
+                return ResourceManager.GetString("CollectableStateAcquired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        internal static string CollectableStateUnknown {
+            get {
+                return ResourceManager.GetString("CollectableStateUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open Duty Collectable List.
+        /// </summary>
+        internal static string CollectableOpenWindow {
+            get {
+                return ResourceManager.GetString("CollectableOpenWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duty Collectables.
+        /// </summary>
+        internal static string CollectableWindowTitle {
+            get {
+                return ResourceManager.GetString("CollectableWindowTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lists the collectables each duty can drop, and whether you already have them.
+        /// </summary>
+        internal static string CollectableWindowHelp {
+            get {
+                return ResourceManager.GetString("CollectableWindowHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Collectable data could not be loaded.
+        /// </summary>
+        internal static string CollectableWindowNoData {
+            get {
+                return ResourceManager.GetString("CollectableWindowNoData", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Log in to check collectable progress.
+        /// </summary>
+        internal static string CollectableWindowNotLoggedIn {
+            get {
+                return ResourceManager.GetString("CollectableWindowNotLoggedIn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search duties....
+        /// </summary>
+        internal static string CollectableWindowSearchHint {
+            get {
+                return ResourceManager.GetString("CollectableWindowSearchHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Only duties with items left.
+        /// </summary>
+        internal static string CollectableWindowOnlyIncomplete {
+            get {
+                return ResourceManager.GetString("CollectableWindowOnlyIncomplete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Which collectable types are listed follows the type checkboxes in the Collectable Hints settings.
+        /// </summary>
+        internal static string CollectableWindowTypeFilterHelp {
+            get {
+                return ResourceManager.GetString("CollectableWindowTypeFilterHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} listed duties still have collectables to get ({2} duties in the bundled data).
+        /// </summary>
+        internal static string CollectableWindowSummary {
+            get {
+                return ResourceManager.GetString("CollectableWindowSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The bundled data is a community drop table intersected with this client's item sheet.
+        /// </summary>
+        internal static string CollectableWindowSummaryTooltip {
+            get {
+                return ResourceManager.GetString("CollectableWindowSummaryTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No duties match the current filter.
+        /// </summary>
+        internal static string CollectableWindowNoMatch {
+            get {
+                return ResourceManager.GetString("CollectableWindowNoMatch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &quot;?N&quot; means N items whose unlock state this client cannot report.
+        /// </summary>
+        internal static string CollectableWindowUnknownTooltip {
+            get {
+                return ResourceManager.GetString("CollectableWindowUnknownTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mounts.
+        /// </summary>
+        internal static string CollectableTypeMount {
+            get {
+                return ResourceManager.GetString("CollectableTypeMount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Minions.
+        /// </summary>
+        internal static string CollectableTypeMinion {
+            get {
+                return ResourceManager.GetString("CollectableTypeMinion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Orchestrion Rolls.
+        /// </summary>
+        internal static string CollectableTypeOrchestrionRoll {
+            get {
+                return ResourceManager.GetString("CollectableTypeOrchestrionRoll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Timeworn Orchestrion Rolls.
+        /// </summary>
+        internal static string CollectableTypeTimewornOrchestrionRoll {
+            get {
+                return ResourceManager.GetString("CollectableTypeTimewornOrchestrionRoll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Triple Triad Cards.
+        /// </summary>
+        internal static string CollectableTypeTripleTriadCard {
+            get {
+                return ResourceManager.GetString("CollectableTypeTripleTriadCard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Chocobo Barding.
+        /// </summary>
+        internal static string CollectableTypeChocoboBarding {
+            get {
+                return ResourceManager.GetString("CollectableTypeChocoboBarding", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Other.
+        /// </summary>
+        internal static string CollectableTypeOther {
+            get {
+                return ResourceManager.GetString("CollectableTypeOther", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hunt Board Shortcuts.
+        /// </summary>
+        internal static string HuntAssistSectionTitle {
+            get {
+                return ResourceManager.GetString("HuntAssistSectionTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to One click runs the whole trip (teleport, then travel there). &quot;Go to Target Zone&quot; also patrols the spawn points on arrival and moves up to the mark once it is found (both can be turned off in Patrol Settings). Stops when you enter combat or a duty; steering yourself pauses it and it carries on once you let go (Patrol Settings can make it stop instead)..
+        /// </summary>
+        internal static string HuntAssistHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Go to Board.
+        /// </summary>
+        internal static string HuntAssistGoToBoard {
+            get {
+                return ResourceManager.GetString("HuntAssistGoToBoard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        internal static string HuntAssistCancel {
+            get {
+                return ResourceManager.GetString("HuntAssistCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Accepted.
+        /// </summary>
+        internal static string HuntAssistBillObtained {
+            get {
+                return ResourceManager.GetString("HuntAssistBillObtained", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not Accepted.
+        /// </summary>
+        internal static string HuntAssistBillAvailable {
+            get {
+                return ResourceManager.GetString("HuntAssistBillAvailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Another hunt assistant action is already running..
+        /// </summary>
+        internal static string HuntAssistAlreadyRunning {
+            get {
+                return ResourceManager.GetString("HuntAssistAlreadyRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleporting to the city where {0} is....
+        /// </summary>
+        internal static string HuntAssistStatusTeleporting {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusTeleporting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Taking the aethernet to the nearest aetheryte....
+        /// </summary>
+        internal static string HuntAssistStatusAethernet {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusAethernet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Walking to {0}....
+        /// </summary>
+        internal static string HuntAssistStatusWalking {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusWalking", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Arrived at {0}..
+        /// </summary>
+        internal static string HuntAssistStatusArrived {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusArrived", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Movement stopped..
+        /// </summary>
+        internal static string HuntAssistStatusStopped {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusStopped", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hunt assistant cancelled..
+        /// </summary>
+        internal static string HuntAssistStatusCancelled {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusCancelled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped: you are in combat..
+        /// </summary>
+        internal static string HuntAssistStoppedInCombat {
+            get {
+                return ResourceManager.GetString("HuntAssistStoppedInCombat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped: you are in a duty..
+        /// </summary>
+        internal static string HuntAssistStoppedInDuty {
+            get {
+                return ResourceManager.GetString("HuntAssistStoppedInDuty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped: the action timed out..
+        /// </summary>
+        internal static string HuntAssistStoppedTimeout {
+            get {
+                return ResourceManager.GetString("HuntAssistStoppedTimeout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not start the teleport..
+        /// </summary>
+        internal static string HuntAssistTeleportFailed {
+            get {
+                return ResourceManager.GetString("HuntAssistTeleportFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No hunt board data is available for this bill..
+        /// </summary>
+        internal static string HuntAssistNoBoardData {
+            get {
+                return ResourceManager.GetString("HuntAssistNoBoardData", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to vnavmesh is not installed - {0} was flagged on your map instead..
+        /// </summary>
+        internal static string HuntAssistNavmeshMissing {
+            get {
+                return ResourceManager.GetString("HuntAssistNavmeshMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to vnavmesh could not path here - {0} was flagged on your map instead..
+        /// </summary>
+        internal static string HuntAssistNavmeshNotReady {
+            get {
+                return ResourceManager.GetString("HuntAssistNavmeshNotReady", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to This vnavmesh version has no owner-scoped endpoints: stopping the hunt assistant will also stop other plugins' vnavmesh paths..
+        /// </summary>
+        internal static string HuntAssistNavmeshOwnedFallback {
+            get {
+                return ResourceManager.GetString("HuntAssistNavmeshOwnedFallback", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lifestream is not installed - using the game's own teleport..
+        /// </summary>
+        internal static string HuntAssistLifestreamMissing {
+            get {
+                return ResourceManager.GetString("HuntAssistLifestreamMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not reach the zone {0} is in - it was flagged on your map instead..
+        /// </summary>
+        internal static string HuntAssistWrongZone {
+            get {
+                return ResourceManager.GetString("HuntAssistWrongZone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Go to Target Zone.
+        /// </summary>
+        internal static string HuntAssistGoToTarget {
+            get {
+                return ResourceManager.GetString("HuntAssistGoToTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleporting to the mark's zone....
+        /// </summary>
+        internal static string HuntAssistStatusTeleportingZone {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusTeleportingZone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Arrived in the mark's zone..
+        /// </summary>
+        internal static string HuntAssistStatusArrivedZone {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusArrivedZone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You are already in the mark's zone..
+        /// </summary>
+        internal static string HuntAssistAlreadyInZone {
+            get {
+                return ResourceManager.GetString("HuntAssistAlreadyInZone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to That zone has no aetheryte - it was opened on your map instead..
+        /// </summary>
+        internal static string HuntAssistNoAetheryte {
+            get {
+                return ResourceManager.GetString("HuntAssistNoAetheryte", resourceCulture);
+            }
+        }
+
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to the aetheryte that makes the following patrol shortest..
+        /// </summary>
+        internal static string HuntAssistTargetTooltip {
+            get {
+                return ResourceManager.GetString("HuntAssistTargetTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to B Rank.
+        /// </summary>
+        internal static string HuntAssistRankB {
+            get {
+                return ResourceManager.GetString("HuntAssistRankB", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A Rank.
+        /// </summary>
+        internal static string HuntAssistRankA {
+            get {
+                return ResourceManager.GetString("HuntAssistRankA", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to S Rank.
+        /// </summary>
+        internal static string HuntAssistRankS {
+            get {
+                return ResourceManager.GetString("HuntAssistRankS", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Patrol Spawn Points.
+        /// </summary>
+        internal static string HuntAssistPatrol {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Walks the known spawn points on a short route; once the mark appears it moves up to the set distance and stops (Patrol Settings can make it stop on sight instead). It only moves - it never targets or attacks. Steering yourself pauses it and it carries on once you let go..
+        /// </summary>
+        internal static string HuntAssistPatrolTooltip {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Patrolling spawn points.
+        /// </summary>
+        internal static string HuntAssistStatusPatrolling {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusPatrolling", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Patrol finished - the mark was not found..
+        /// </summary>
+        internal static string HuntAssistPatrolComplete {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolComplete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark found: {0}.
+        /// </summary>
+        internal static string HuntAssistTargetFound {
+            get {
+                return ResourceManager.GetString("HuntAssistTargetFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No spawn point data for this zone..
+        /// </summary>
+        internal static string HuntAssistNoSpawnData {
+            get {
+                return ResourceManager.GetString("HuntAssistNoSpawnData", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Patrolling needs vnavmesh to be installed..
+        /// </summary>
+        internal static string HuntAssistPatrolNeedsNavmesh {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolNeedsNavmesh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You must be in the mark's zone to patrol..
+        /// </summary>
+        internal static string HuntAssistPatrolWrongZone {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolWrongZone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Preparing patrol....
+        /// </summary>
+        internal static string HuntAssistStatusPreparing {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusPreparing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Spawn point data is not ready yet - try again in a moment..
+        /// </summary>
+        internal static string HuntAssistSpawnDataNotReady {
+            get {
+                return ResourceManager.GetString("HuntAssistSpawnDataNotReady", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        internal static string OpenModuleLink {
+            get {
+                return ResourceManager.GetString("OpenModuleLink", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mounting up....
+        /// </summary>
+        internal static string HuntAssistStatusMounting {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusMounting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use flying mounts when available.
+        /// </summary>
+        internal static string HuntAssistUseFlying {
+            get {
+                return ResourceManager.GetString("HuntAssistUseFlying", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pause while I steer manually, continue when I stop.
+        /// </summary>
+        internal static string HuntAssistYieldToInput {
+            get {
+                return ResourceManager.GetString("HuntAssistYieldToInput", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When you move the character yourself during travel or a patrol, the assistant pauses instead of ending the run, and continues from where you are about a second after you let go. Steering for more than 30 seconds still stops it. Needs a vnavmesh version that supports this, with its "Cancel current path on player movement input" option on; otherwise any manual movement ends the run as before..
+        /// </summary>
+        internal static string HuntAssistYieldToInputHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistYieldToInputHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Manual control - will continue when you stop moving....
+        /// </summary>
+        internal static string HuntAssistStatusYielding {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusYielding", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Detection radius (yalms).
+        /// </summary>
+        internal static string HuntAssistDetectionRadius {
+            get {
+                return ResourceManager.GetString("HuntAssistDetectionRadius", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A spawn point counts as checked once you are this close - the patrol never has to reach the exact spot. The game only keeps marks in range for about 100 yalms, so that is the ceiling; the default is deliberately conservative..
+        /// </summary>
+        internal static string HuntAssistDetectionRadiusHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistDetectionRadiusHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Patrol Settings.
+        /// </summary>
+        internal static string HuntAssistPatrolSettings {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for vnavmesh to finish building this zone....
+        /// </summary>
+        internal static string HuntAssistStatusNavmeshBuilding {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusNavmeshBuilding", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to vnavmesh has not finished building this zone - the patrol was stopped. Try again once it is ready..
+        /// </summary>
+        internal static string HuntAssistPatrolNavmeshTimeout {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolNavmeshTimeout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bill accepted, but its mark could not be identified..
+        /// </summary>
+        internal static string HuntAssistNoTargetData {
+            get {
+                return ResourceManager.GetString("HuntAssistNoTargetData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ; {0} more have items this client cannot determine.
+        /// </summary>
+        internal static string CollectableWindowSummaryUnknown {
+            get {
+                return ResourceManager.GetString("CollectableWindowSummaryUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        internal static string CollectableWindowRefresh {
+            get {
+                return ResourceManager.GetString("CollectableWindowRefresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The full table is only recalculated when you press this, when a setting changes, or when you log in again. Checking every duty is expensive and collectables are obtained rarely, so it is not recomputed while you watch..
+        /// </summary>
+        internal static string CollectableWindowRefreshTooltip {
+            get {
+                return ResourceManager.GetString("CollectableWindowRefreshTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to data read at {0}.
+        /// </summary>
+        internal static string CollectableWindowDataTime {
+            get {
+                return ResourceManager.GetString("CollectableWindowDataTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Voice Notifications.
+        /// </summary>
+        internal static string VoiceNotifications {
+            get {
+                return ResourceManager.GetString("VoiceNotifications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Speak after the daily reset when tasks remain.
+        /// </summary>
+        internal static string SpeakOnReset {
+            get {
+                return ResourceManager.GetString("SpeakOnReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After the daily reset, if any enabled module is still incomplete, asks the TataruPraise plugin to say one short line. Other resets (weekly, levequest allowances, Jumbo Cactpot drawing, Grand Company deliveries) stay silent, because TataruPraise only has lines for the daily reset. Nothing is said when everything is already done, and nothing is said at login - only when a reset actually happens while you are playing. Does nothing at all if TataruPraise is not installed..
+        /// </summary>
+        internal static string SpeakOnResetHelp {
+            get {
+                return ResourceManager.GetString("SpeakOnResetHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Travel Shortcut.
+        /// </summary>
+        internal static string TravelAssistSectionTitle {
+            get {
+                return ResourceManager.GetString("TravelAssistSectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to the Mini Cactpot.
+        /// </summary>
+        internal static string TravelAssistGoToMiniCactpot {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToMiniCactpot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to the Gold Saucer and walks to the Mini Cactpot broker. Movement only - it never buys a ticket and never opens a window for you..
+        /// </summary>
+        internal static string TravelAssistMiniCactpotTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistMiniCactpotTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destination data unavailable - teleporting only, without walking there..
+        /// </summary>
+        internal static string TravelLinkTeleportOnly {
+            get {
+                return ResourceManager.GetString("TravelLinkTeleportOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destination data unavailable.
+        /// </summary>
+        internal static string TravelAssistNoDestinationData {
+            get {
+                return ResourceManager.GetString("TravelAssistNoDestinationData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Teleporting to the destination....
+        /// </summary>
+        internal static string TravelAssistStatusTeleporting {
+            get {
+                return ResourceManager.GetString("TravelAssistStatusTeleporting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not recorded.
+        /// </summary>
+        internal static string HuntAssistNotRecorded {
+            get {
+                return ResourceManager.GetString("HuntAssistNotRecorded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Record current position.
+        /// </summary>
+        internal static string HuntAssistRecordPosition {
+            get {
+                return ResourceManager.GetString("HuntAssistRecordPosition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stand in front of the board, then click this. From then on the position you recorded is used instead of the game data..
+        /// </summary>
+        internal static string HuntAssistRecordTooltip {
+            get {
+                return ResourceManager.GetString("HuntAssistRecordTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recorded Spot.
+        /// </summary>
+        internal static string HuntAssistRecordedPosition {
+            get {
+                return ResourceManager.GetString("HuntAssistRecordedPosition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go to the position you recorded yourself..
+        /// </summary>
+        internal static string HuntAssistRecordedTooltip {
+            get {
+                return ResourceManager.GetString("HuntAssistRecordedTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear the recorded position.
+        /// </summary>
+        internal static string HuntAssistClearRecorded {
+            get {
+                return ResourceManager.GetString("HuntAssistClearRecorded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to the Jumbo Cactpot.
+        /// </summary>
+        internal static string TravelAssistGoToJumboCactpot {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToJumboCactpot", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to the Gold Saucer and walks to the Jumbo Cactpot broker. Movement only - it never buys a ticket and never opens a window for you..
+        /// </summary>
+        internal static string TravelAssistJumboCactpotTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistJumboCactpotTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to the Fashion Report.
+        /// </summary>
+        internal static string TravelAssistGoToFashionReport {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToFashionReport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to the Gold Saucer and walks to Masked Rose. Movement only - it never enters the report for you and never opens a window..
+        /// </summary>
+        internal static string TravelAssistFashionReportTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistFashionReportTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to the Masked Carnivale.
+        /// </summary>
+        internal static string TravelAssistGoToMaskedCarnivale {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToMaskedCarnivale", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to Ul'dah and walks to the Masked Carnivale attendant. Movement only - it never registers you for a stage and never opens a window..
+        /// </summary>
+        internal static string TravelAssistMaskedCarnivaleTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistMaskedCarnivaleTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to the Doman Enclave Donation Box.
+        /// </summary>
+        internal static string TravelAssistGoToDomanEnclave {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToDomanEnclave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to the Doman Enclave and walks to the reconstruction donation box. Movement only - it never donates anything and never opens a window..
+        /// </summary>
+        internal static string TravelAssistDomanEnclaveTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistDomanEnclaveTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to Khloe Aliapoh.
+        /// </summary>
+        internal static string TravelAssistGoToKhloe {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToKhloe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to Idyllshire and walks to Khloe Aliapoh. Movement only - it never picks up a journal for you and never opens a window..
+        /// </summary>
+        internal static string TravelAssistKhloeTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistKhloeTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Take Me to the Faux Commander.
+        /// </summary>
+        internal static string TravelAssistGoToFauxHollows {
+            get {
+                return ResourceManager.GetString("TravelAssistGoToFauxHollows", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Teleports to Idyllshire and walks to the Faux Commander. Movement only - it never starts the puzzle and never opens a window..
+        /// </summary>
+        internal static string TravelAssistFauxHollowsTooltip {
+            get {
+                return ResourceManager.GetString("TravelAssistFauxHollowsTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Complete Color.
+        /// </summary>
+        internal static string CompleteColor {
+            get {
+                return ResourceManager.GetString("CompleteColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Incomplete Color.
+        /// </summary>
+        internal static string IncompleteColor {
+            get {
+                return ResourceManager.GetString("IncompleteColor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No hunt bills are tracked. Tick the bills you want under Module Configuration.
+        /// </summary>
+        internal static string HuntMarksNoneTracked {
+            get {
+                return ResourceManager.GetString("HuntMarksNoneTracked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing is selected for tracking. Choose what to track under Module Configuration.
+        /// </summary>
+        internal static string TasksNoneTracked {
+            get {
+                return ResourceManager.GetString("TasksNoneTracked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the hunt board
+        /// </summary>
+        internal static string HuntAssistBoard {
+            get {
+                return ResourceManager.GetString("HuntAssistBoard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the destination
+        /// </summary>
+        internal static string TravelAssistDestination {
+            get {
+                return ResourceManager.GetString("TravelAssistDestination", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trip to {0} cancelled.
+        /// </summary>
+        internal static string TravelAssistStatusCancelledTo {
+            get {
+                return ResourceManager.GetString("TravelAssistStatusCancelledTo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark found: {0} - moving closer...
+        /// </summary>
+        internal static string HuntAssistStatusApproaching {
+            get {
+                return ResourceManager.GetString("HuntAssistStatusApproaching", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark found: {0} - now about {1:F0} yalms away.
+        /// </summary>
+        internal static string HuntAssistTargetReached {
+            get {
+                return ResourceManager.GetString("HuntAssistTargetReached", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark found: {0} - stopped about {1:F0} yalms away (could not get closer, or you took over). Its position is flagged on the map.
+        /// </summary>
+        internal static string HuntAssistApproachStopped {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachStopped", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark found: {0} - but it vanished or became untargetable on the way. Its last known position is flagged on the map.
+        /// </summary>
+        internal static string HuntAssistApproachLost {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachLost", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark found: {0} - but it has already been defeated.
+        /// </summary>
+        internal static string HuntAssistApproachDefeated {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachDefeated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move closer to the mark once it is found
+        /// </summary>
+        internal static string HuntAssistApproachTarget {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When the patrol finds the mark, vnavmesh first moves you within the distance below (flying or on foot, same as the patrol). It only moves - it never targets or attacks. It stops on combat, when the mark vanishes or is defeated, when stuck, or after 60 seconds. Off: stop where the mark was spotted.
+        /// </summary>
+        internal static string HuntAssistApproachTargetHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachTargetHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Approach distance (yalms)
+        /// </summary>
+        internal static string HuntAssistApproachDistance {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachDistance", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stops once the straight-line distance to the mark's centre (height included) is within this. Ranged attacks reach about 25 yalms.
+        /// </summary>
+        internal static string HuntAssistApproachDistanceHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistApproachDistanceHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Start patrolling after teleporting to the mark's zone
+        /// </summary>
+        internal static string HuntAssistPatrolAfterZone {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolAfterZone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to After "Go to Target Zone" arrives, the spawn point patrol starts on its own (needs vnavmesh). Off: stop on arrival, and press "Patrol Spawn Points" to patrol.
+        /// </summary>
+        internal static string HuntAssistPatrolAfterZoneHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolAfterZoneHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to On arrival the spawn point patrol starts automatically (can be turned off in Patrol Settings).
+        /// </summary>
+        internal static string HuntAssistGoToTargetThenPatrol {
+            get {
+                return ResourceManager.GetString("HuntAssistGoToTargetThenPatrol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Go to the next bill after each mark is done.
+        /// </summary>
+        internal static string HuntChainToggle {
+            get {
+                return ResourceManager.GetString("HuntChainToggle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to After you start from this page (a board, Go to Target Zone or Patrol), each time a mark is done DailyDuty waits for combat to end and the character to stand still for 3 seconds, then heads to the next bill: a held bill's target zone first, otherwise the next board - the same as pressing the button yourself. Moving, Cancel, Stop, another fight or a duty ends it; loading, logging in or changing zones never starts it..
+        /// </summary>
+        internal static string HuntChainToggleHelp {
+            get {
+                return ResourceManager.GetString("HuntChainToggleHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Auto-continue is on: the next bill starts once this mark is done..
+        /// </summary>
+        internal static string HuntChainActive {
+            get {
+                return ResourceManager.GetString("HuntChainActive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark done - leaving for the next bill once the character stands still....
+        /// </summary>
+        internal static string HuntChainSettling {
+            get {
+                return ResourceManager.GetString("HuntChainSettling", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop Auto-continue.
+        /// </summary>
+        internal static string HuntChainStop {
+            get {
+                return ResourceManager.GetString("HuntChainStop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark done, heading to the next bill..
+        /// </summary>
+        internal static string HuntChainDeparting {
+            get {
+                return ResourceManager.GetString("HuntChainDeparting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to All tracked weekly bills are done; auto-continue has stopped..
+        /// </summary>
+        internal static string HuntChainAllDone {
+            get {
+                return ResourceManager.GetString("HuntChainAllDone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Some bills are not done, but none has a destination to go to; auto-continue has stopped..
+        /// </summary>
+        internal static string HuntChainNoNext {
+            get {
+                return ResourceManager.GetString("HuntChainNoNext", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark done, but you moved, fought, talked or changed zones before it could leave; not heading to the next bill this time (auto-continue has stopped)..
+        /// </summary>
+        internal static string HuntChainNotContinued {
+            get {
+                return ResourceManager.GetString("HuntChainNotContinued", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Accept the bill at the board automatically.
+        /// </summary>
+        internal static string HuntAutoAcceptToggle {
+            get {
+                return ResourceManager.GetString("HuntAutoAcceptToggle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When a trip you started to a hunt board arrives, DailyDuty talks to the board, picks the daily or weekly bill this trip is for and presses Accept; a weekly bill then heads straight to its mark (same as Go to Target Zone). It applies to daily and weekly trips. If anything does not match (the board is out of reach, the menu or the bill window looks different, YesAlready cannot be confirmed to stay out of the way, a confirmation appears), it stops and leaves the windows for you. Loading, logging in or changing zones never starts it..
+        /// </summary>
+        internal static string HuntAutoAcceptToggleHelp {
+            get {
+                return ResourceManager.GetString("HuntAutoAcceptToggleHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Start the fight when the mark is reached.
+        /// </summary>
+        internal static string HuntAutoEngageToggle {
+            get {
+                return ResourceManager.GetString("HuntAutoEngageToggle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When the approach to the mark finishes, DailyDuty targets that mark and turns on auto-attack; once combat starts, the rest is up to your combat plugin. It only acts on this bill's mark, only once, and only when the mark can be targeted and is within auto-attack range. If you already have another target or are already in combat, it leaves it to you. Some plugins block auto-attack outside combat (for example BossModReborn's auto-attack management); in that case it stops and tells you..
+        /// </summary>
+        internal static string HuntAutoEngageToggleHelp {
+            get {
+                return ResourceManager.GetString("HuntAutoEngageToggleHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Accepting the hunt bill....
+        /// </summary>
+        internal static string HuntAcceptStatus {
+            get {
+                return ResourceManager.GetString("HuntAcceptStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hunt bill accepted..
+        /// </summary>
+        internal static string HuntAcceptDone {
+            get {
+                return ResourceManager.GetString("HuntAcceptDone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Did not accept the hunt bill automatically: {0}. Please continue by hand..
+        /// </summary>
+        internal static string HuntAcceptHandBack {
+            get {
+                return ResourceManager.GetString("HuntAcceptHandBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hunt bill accepted, but its window did not close; close it and press Go to Target Zone..
+        /// </summary>
+        internal static string HuntAcceptWindowStillOpen {
+            get {
+                return ResourceManager.GetString("HuntAcceptWindowStillOpen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the hunt board is not within reach.
+        /// </summary>
+        internal static string HuntAcceptReasonBoard {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonBoard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to you are busy with something else.
+        /// </summary>
+        internal static string HuntAcceptReasonBusy {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonBusy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to you are in combat.
+        /// </summary>
+        internal static string HuntAcceptReasonCombat {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonCombat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to could not confirm that YesAlready will stay out of the way.
+        /// </summary>
+        internal static string HuntAcceptReasonYesAlready {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonYesAlready", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the board menu did not open or did not match.
+        /// </summary>
+        internal static string HuntAcceptReasonMenu {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the bill window did not open or its Accept button could not be pressed.
+        /// </summary>
+        internal static string HuntAcceptReasonWindow {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to a confirmation appeared; please decide yourself.
+        /// </summary>
+        internal static string HuntAcceptReasonConfirm {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the bill was not accepted.
+        /// </summary>
+        internal static string HuntAcceptReasonNotObtained {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonNotObtained", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the board menu data could not be read.
+        /// </summary>
+        internal static string HuntAcceptReasonNoData {
+            get {
+                return ResourceManager.GetString("HuntAcceptReasonNoData", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Engaging {0}....
+        /// </summary>
+        internal static string HuntEngageStatus {
+            get {
+                return ResourceManager.GetString("HuntEngageStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Engaged {0}; the rest is up to your combat plugin..
+        /// </summary>
+        internal static string HuntEngageStarted {
+            get {
+                return ResourceManager.GetString("HuntEngageStarted", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Already in combat; not engaging {0} automatically..
+        /// </summary>
+        internal static string HuntEngageAlreadyInCombat {
+            get {
+                return ResourceManager.GetString("HuntEngageAlreadyInCombat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Did not engage {0} automatically: {1}..
+        /// </summary>
+        internal static string HuntEngageHandBack {
+            get {
+                return ResourceManager.GetString("HuntEngageHandBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to you have another target selected.
+        /// </summary>
+        internal static string HuntEngageReasonOtherTarget {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonOtherTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the mark cannot be targeted.
+        /// </summary>
+        internal static string HuntEngageReasonUntargetable {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonUntargetable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to the mark is out of auto-attack range.
+        /// </summary>
+        internal static string HuntEngageReasonOutOfRange {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonOutOfRange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to auto-attack did not turn on (another plugin may be blocking it, e.g. BossModReborn's auto-attack management).
+        /// </summary>
+        internal static string HuntEngageReasonAutoAttack {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonAutoAttack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to combat did not start.
+        /// </summary>
+        internal static string HuntEngageReasonNoCombat {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonNoCombat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked WrathCombo to engage {0} and combat started; the rest is up to your combat plugin..
+        /// </summary>
+        internal static string HuntEngageStartedByWrath {
+            get {
+                return ResourceManager.GetString("HuntEngageStartedByWrath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WrathCombo did not take over within {0} seconds (check that its Auto-Rotation is on and "Bypass Only in Combat for DailyDuty Hunt Marks" is ticked), and auto-attack did not work either: {1}.
+        /// </summary>
+        internal static string HuntEngageReasonWrathNoTakeover {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonWrathNoTakeover", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to there is no WrathCombo Auto-Rotation to hand over to (not loaded, or Auto-Rotation is off), and auto-attack did not work either: {0}.
+        /// </summary>
+        internal static string HuntEngageReasonNoWrath {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonNoWrath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to could not get off the mount (still mounted after {0} seconds).
+        /// </summary>
+        internal static string HuntEngageReasonStillMounted {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonStillMounted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to still out of auto-attack range after walking closer ({0} legs, {1:F0} seconds) - the terrain may be in the way.
+        /// </summary>
+        internal static string HuntEngageReasonCloseInFailed {
+            get {
+                return ResourceManager.GetString("HuntEngageReasonCloseInFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Patrol finished - the mark was not found in {0} rounds..
+        /// </summary>
+        internal static string HuntAssistPatrolCompleteRounds {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolCompleteRounds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Extra patrol rounds when the mark is not found.
+        /// </summary>
+        internal static string HuntAssistPatrolRepeat {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolRepeat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a full sweep finds nothing (for example the mark was just defeated by someone else and has not reappeared yet), sweep all spawn points again from where you are, up to this many more times. 0 = stop after one sweep..
+        /// </summary>
+        internal static string HuntAssistPatrolRepeatHelp {
+            get {
+                return ResourceManager.GetString("HuntAssistPatrolRepeatHelp", resourceCulture);
             }
         }
     }

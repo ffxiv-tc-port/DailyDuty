@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
@@ -9,10 +9,11 @@ using DailyDuty.Modules.BaseModules;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Interface;
+using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.UI;
-using ImGuiNET;
+using Dalamud.Bindings.ImGui;
 using KamiLib.Classes;
 using KamiLib.Window.SelectionWindows;
 using Lumina.Excel.Sheets;
@@ -29,13 +30,13 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
     protected override void DrawModuleConfig() {
         using var tabBar = ImRaii.TabBar("##SubOptionsTabBar");
         if (tabBar) {
-            using (var entryTracking = ImRaii.TabItem("Entry Tracking##entryTracking")) {
+            using (var entryTracking = ImRaii.TabItem($"{Strings.EntryTracking}##entryTracking")) {
                 if (entryTracking) {
                     DrawEntryTrackingOptions();
                 }
             }
-                
-            using (var dutyFinderWarningTab = ImRaii.TabItem("Duty Finder Warning##dutyFinderFeature")) {
+
+            using (var dutyFinderWarningTab = ImRaii.TabItem($"{Strings.DutyFinderWarning}##dutyFinderFeature")) {
                 if (dutyFinderWarningTab) {
                     DrawDutyFinderWarnings();
                 }
@@ -44,7 +45,7 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
     }
 
     private void DrawEntryTrackingOptions() {
-        if (ImGui.Button("Add Tasks", new Vector2(ImGui.GetContentRegionAvail().X, 24.0f * ImGuiHelpers.GlobalScale))) {
+        if (ImGui.Button(Strings.AddTasks, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(24.0f)))) {
             System.WindowManager.AddWindow(new ContentsNoteSelectionWindow(Service.PluginInterface) {
                 MultiSelectionCallback = selections => {
                     foreach (var selection in selections) {
@@ -64,7 +65,7 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
         var enabledTasks = TaskConfig.ConfigList.Where(entry => entry.Enabled).ToList();
 
         foreach (var task in enabledTasks) {
-            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", ImGuiHelpers.ScaledVector2(24.0f))) {
+            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", UiScale.Px(24.0f, 24.0f))) {
                 task.Enabled = false;
                 ConfigChanged = true;
             }
@@ -75,25 +76,25 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
         }
 
         if (enabledTasks.Count == 0) {
-            ImGuiTweaks.CenteredWarning("No tasks are currently tracked");
+            ImGuiTweaks.CenteredWarning(Strings.NoTasksTracked);
         }
 
         ImGui.Spacing();
-        
-        ImGuiTweaks.DisabledButton("Clear All", () => {
+
+        ImGuiTweaks.DisabledButton(Strings.ClearAll, () => {
             TaskConfig.ConfigList.ForEach(task => task.Enabled = false);
+            ConfigChanged = true;
         });
     }
 
     private void DrawDutyFinderWarnings() {
-        ImGui.Checkbox("Enable Duty Finder Warnings", ref EnableContentFinderWarning);
+        ConfigChanged |= ImGui.Checkbox(Strings.EnableDutyFinderWarnings, ref EnableContentFinderWarning);
+        ImGuiComponents.HelpMarker(Strings.DutyFinderWarningHelp);
         if (!EnableContentFinderWarning) return;
 
-        ImGui.TextWrapped("Post a warning to chat upon opening duty finder when any of the following challenges are incomplete");
-
         ImGui.Spacing();
-        
-        if (ImGui.Button("Add Warning", new Vector2(ImGui.GetContentRegionAvail().X, 24.0f * ImGuiHelpers.GlobalScale))) {
+
+        if (ImGui.Button(Strings.AddWarning, new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(24.0f)))) {
             System.WindowManager.AddWindow(new ContentsNoteSelectionWindow(Service.PluginInterface) {
                 MultiSelectionCallback = selections => {
                     foreach (var selection in selections) {
@@ -105,26 +106,30 @@ public class ChallengeLogConfig : ModuleTaskConfig<ContentsNote> {
             });
         }
         
-        var enabledWarnings = WarningEntries.Select(warning => Service.DataManager.GetExcelSheet<ContentsNote>().GetRow(warning)).ToList();
+        // 跨版本殘留、表裡已沒有的列以「?<id>」顯示，仍可刪除；不擲例外。
+        var enabledWarnings = WarningEntries.Select(warning => (RowId: warning, Name: Service.DataManager.GetExcelSheet<ContentsNote>().GetRowOrDefault(warning)?.Name.ToString() ?? $"?{warning}")).ToList();
         
         foreach (var task in enabledWarnings) {
-            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", ImGuiHelpers.ScaledVector2(24.0f))) {
+            if (ImGuiTweaks.IconButtonWithSize(Service.PluginInterface.UiBuilder.IconFontFixedWidthHandle, FontAwesomeIcon.Trash, $"remove_task##{task.RowId}", UiScale.Px(24.0f, 24.0f))) {
                 WarningEntries.Remove(task.RowId);
                 ConfigChanged = true;
             }
             
             ImGui.SameLine();
             
-            ImGui.Text(task.Name.ExtractText());
+            ImGui.Text(task.Name);
         }
 
         if (enabledWarnings.Count == 0) {
-            ImGuiTweaks.CenteredWarning("No warnings are currently active");
+            ImGuiTweaks.CenteredWarning(Strings.NoWarningsActive);
         }
-        
+
         ImGui.Spacing();
 
-        ImGuiTweaks.DisabledButton("Clear All", WarningEntries.Clear);
+        ImGuiTweaks.DisabledButton(Strings.ClearAll, () => {
+            WarningEntries.Clear();
+            ConfigChanged = true;
+        });
     }
 }
 
@@ -177,9 +182,9 @@ public unsafe class ChallengeLog : BaseModules.Modules.WeeklyTask<ModuleTaskData
             if (matchingTaskData == null) continue;
 
             if (!matchingTaskData.Complete) {
-                var taskInfo = Service.DataManager.GetExcelSheet<ContentsNote>().GetRow(warningId);
+                var taskName = Service.DataManager.GetExcelSheet<ContentsNote>().GetRowOrDefault(warningId)?.Name.ToString() ?? $"?{warningId}";
                 
-                StatusMessage.PrintTaggedMessage($"{taskInfo.Name.ExtractText()} is still incomplete!", "ChallengeLog");
+                StatusMessage.PrintTaggedMessage(string.Format(Strings.TaskStillIncomplete, taskName), ModuleName.ChallengeLog);
                 anyWarningGenerated = true;
             }
         }
@@ -196,9 +201,12 @@ public unsafe class ChallengeLog : BaseModules.Modules.WeeklyTask<ModuleTaskData
         base.Reset();
     }
 
-    protected override ModuleStatus GetModuleStatus()
-        => IncompleteTaskCount is 0 ? ModuleStatus.Complete : ModuleStatus.Incomplete;
+    protected override ModuleStatus GetModuleStatus() {
+        if (!HasTrackedTasks()) return ModuleStatus.Unknown;
+
+        return IncompleteTaskCount is 0 ? ModuleStatus.Complete : ModuleStatus.Incomplete;
+    }
 
     protected override StatusMessage GetStatusMessage() 
-        => $"{IncompleteTaskCount} {Strings.TasksIncomplete}";
+        => HasTrackedTasks() ? $"{IncompleteTaskCount} {Strings.TasksIncomplete}" : Strings.TasksNoneTracked;
 }

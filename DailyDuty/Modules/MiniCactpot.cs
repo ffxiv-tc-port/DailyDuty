@@ -1,10 +1,12 @@
-﻿using DailyDuty.Classes;
+using System.Collections.Generic;
+using DailyDuty.Classes;
+using DailyDuty.Classes.HuntAssist;
 using DailyDuty.Localization;
 using DailyDuty.Models;
 using DailyDuty.Modules.BaseModules;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
-using ImGuiNET;
+using Dalamud.Bindings.ImGui;
 
 namespace DailyDuty.Modules;
 
@@ -31,7 +33,7 @@ public unsafe class MiniCactpot : BaseModules.Modules.Daily<MiniCactpotData, Min
     
     public override bool HasClickableLink => Config.ClickableLink;
     
-    public override PayloadId ClickableLinkPayloadId => PayloadId.GoldSaucerTeleport;
+    public override PayloadId ClickableLinkPayloadId => PayloadId.MiniCactpotTravel;
 
     public override void Load() {
         base.Load();
@@ -54,10 +56,22 @@ public unsafe class MiniCactpot : BaseModules.Modules.Daily<MiniCactpotData, Min
     protected override ModuleStatus GetModuleStatus() 
         => Data.AllowancesRemaining == 0 ? ModuleStatus.Complete : ModuleStatus.Incomplete;
 
+    // Once the day's three tickets are gone the broker has nothing left to offer.
+    public override uint TravelDestinationObjectId
+        => Data.AllowancesRemaining is 0 ? 0 : HuntBoards.MiniCactpotBrokerObjectId;
+
+    public override void DrawData() {
+        base.DrawData();
+
+        if (TravelDestinationObjectId is 0) return;
+
+        TravelAssist.Draw(HuntBoards.MiniCactpotBrokerObjectId, Strings.TravelAssistGoToMiniCactpot, Strings.TravelAssistMiniCactpotTooltip);
+    }
+
     protected override StatusMessage GetStatusMessage() => new LinkedStatusMessage {
         LinkEnabled = Config.ClickableLink,
         Message = $"{Data.AllowancesRemaining} {Strings.TicketsRemaining}",
-        Payload = PayloadId.GoldSaucerTeleport,
+        Payload = PayloadId.MiniCactpotTravel,
     };
 
     private void LotteryDailyPreSetup(AddonEvent eventType, AddonArgs addonInfo) {
@@ -65,9 +79,14 @@ public unsafe class MiniCactpot : BaseModules.Modules.Daily<MiniCactpotData, Min
         DataChanged = true;
     }
 
+    // 還沒確定這兩位 NPC 會收到哪些事件編號，先收證據再決定要不要比照時尚品鑑分流。
+    private readonly HashSet<byte> loggedEventIds = [];
+
     public void GoldSaucerUpdate(GoldSaucerEventArgs data) {
-        const int miniCactpotBroker = 1010445;
-        if (Service.TargetManager.Target?.DataId is not miniCactpotBroker) return;
+        if (Service.TargetManager.Target?.BaseId is not HuntBoards.MiniCactpotBrokerObjectId) return;
+        if (loggedEventIds.Add(data.EventId)) {
+            Service.Log.Information($"[MiniCactpot] 選著仙人微彩發放員時收到事件 {data.EventId}，data {data.DescribeData()}；照舊{(data.EventId == 5 ? "以 data[4] 更新剩餘次數" : "把剩餘次數設成 0")}（每個事件編號只記一次）。");
+        }
 
         if (data.EventId == 5) {
             Data.AllowancesRemaining = data.Data[4];
