@@ -84,6 +84,7 @@ public sealed class DailyDutyPlugin : IDalamudPlugin {
     // 卸載的每一步各自隔離:一步失敗不可以讓後面幾步整批跳過。事件訂閱與原生 hook 漏掉
     // 會活到組件卸載之後,下一幀就是崩潰。順序不動。
     public void Dispose() {
+        disposing = true;
         RunStep("SerializerWarmup", "Dispose", () => serializerWarmupCancel.Cancel());
         RunStep("CharacterFileWarmup", "Dispose", static () => System.CharacterFileWarmup.Dispose());
         RunStep("Events", "Dispose", () => {
@@ -182,18 +183,49 @@ public sealed class DailyDutyPlugin : IDalamudPlugin {
         LoginStep("HuntAssistConfig", static () => System.HuntAssistConfig = HuntAssistConfig.Load());
         LoginStep("LoadModules", static () => System.ModuleController.LoadModules());
         LoginStep("ContentsFinder", static () => System.ContentsFinderController.Enable());
-        LoginStep("Overlay", static () => System.OverlayController.Enable());
+        LoginStep("Overlay", static () => {
+            System.TimersController.Load();
+            System.TodoListController.Load();
+            ScheduleOverlayEnable();
+        });
 
-        LogFirstLoginTiming(start, steps);
+        LogLoginTiming(start, steps);
+    }
+
+    // 只在框架執行緒讀寫、登出時加一：排到下一幀的節點建立看到不同的值（或已開始卸載）就放棄。
+    private static int overlayGeneration;
+    private static volatile bool disposing;
+
+    // 待辦清單與計時器的原生節點（每個節點讀一次樣式檔）延到登入的下一幀才建，不和模組載入擠在同一幀。
+    private static void ScheduleOverlayEnable() {
+        var generation = overlayGeneration;
+
+        Service.Framework.RunOnTick(() => {
+            if (disposing || generation != overlayGeneration || !Service.ClientState.IsLoggedIn) return;
+
+            var start = Stopwatch.GetTimestamp();
+            RunStep("Overlay", "Login", static () => System.OverlayController.Enable());
+            LogOverlayTiming(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }, delayTicks: 1);
+    }
+
+    private static bool firstOverlayTimingLogged;
+
+    private static void LogOverlayTiming(double milliseconds) {
+        if (!firstOverlayTimingLogged) {
+            firstOverlayTimingLogged = true;
+            Service.Log.Information($"[LoginTiming] First overlay attach this session (one frame after login) took {milliseconds:F1} ms");
+        }
+        else {
+            Service.Log.Debug($"[LoginTiming] Overlay attach (one frame after login) took {milliseconds:F1} ms");
+        }
     }
 
     private static bool firstLoginTimingLogged;
 
-    // 只記這一場第一次登入：JIT 與第一次開表都付在那一次；之後換角的總耗時 Dalamud 的 PerfDiag 就看得到。
-    private static void LogFirstLoginTiming(long start, List<(string Step, double Milliseconds)> steps) {
-        if (firstLoginTimingLogged) return;
-        firstLoginTimingLogged = true;
-
+    // 這一場第一次登入記 Information（JIT 與第一次開表都付在那一次）；之後每次換角記 Debug，
+    // Dalamud 的 PerfDiag 只印最慢的處理器，看不到本插件各步的拆分。
+    private static void LogLoginTiming(long start, List<(string Step, double Milliseconds)> steps) {
         try {
             var total = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             var stepText = string.Join(", ", steps.Select(step => $"{step.Step} {step.Milliseconds:F1}"));
@@ -201,6 +233,13 @@ public sealed class DailyDutyPlugin : IDalamudPlugin {
                 .OrderByDescending(timing => timing.Milliseconds)
                 .Take(6)
                 .Select(timing => $"{timing.Module} {timing.Milliseconds:F1}"));
+
+            if (firstLoginTimingLogged) {
+                Service.Log.Debug($"[LoginTiming] Login took {total:F1} ms: {stepText}; slowest modules: {slowest}");
+                return;
+            }
+
+            firstLoginTimingLogged = true;
 
             var warmed = LoginWarmup.FinishedTimestamp;
             var warmupText = warmupSkippedLoggedIn ? "skipped (already logged in when the plugin loaded)"
@@ -223,6 +262,7 @@ public sealed class DailyDutyPlugin : IDalamudPlugin {
         RunStep("StatusIpc", "Logout", static () => System.StatusIpc.Clear());
         RunStep("HuntAssist", "Logout", static () => System.HuntAssistController.Cancel());
         RunStep("HuntTargets", "Logout", static () => HuntTargets.InvalidateCache());
+        overlayGeneration++;
         RunStep("Overlay", "Logout", static () => System.OverlayController.Disable());
         RunStep("ContentsFinder", "Logout", static () => System.ContentsFinderController.Disable());
         RunStep("UnloadModules", "Logout", static () => System.ModuleController.UnloadModules());

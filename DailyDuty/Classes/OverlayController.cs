@@ -9,17 +9,13 @@ namespace DailyDuty.Classes;
 public unsafe class OverlayController : NameplateAddonController {
 	public static SimpleOverlayNode? OverlayContainerNode { get; set; }
 
+	// 待辦與計時器的設定由登入處理器先讀（DailyDutyPlugin.OnLogin），不在這裡讀：
+	// 節點延到下一幀才建，設定視窗在登入那一幀就要用到設定。
 	public OverlayController() : base(Service.PluginInterface) {
-		OnPreEnable += OnAddonPreEnable;
 		OnAttach += AttachNodes;
 		OnDetach += DetachNodes;
 	}
 
-	private void OnAddonPreEnable(AddonNamePlate* addon) {
-		System.TimersController.Load();
-		System.TodoListController.Load();
-	}
-	
 	private void AttachNodes(AddonNamePlate* addon) {
 		OverlayContainerNode = new SimpleOverlayNode {
 			Size = addon->AtkUnitBase.Size(), 
